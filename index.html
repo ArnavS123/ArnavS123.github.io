@@ -975,6 +975,261 @@ THE SOFTWARE.
       .isa-field-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
 
+    /* About Me: the gate lab has no idle or switch-toggle animations.
+       Its short rebuild sequence is driven only by choosing a different gate. */
+    .gate-lab {
+      margin: 1em 0 1.5em;
+      padding: clamp(0.6em, 2vw, 1em);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      background: #0e1913;
+      min-width: 0;
+    }
+    .panel-content .gate-lab p {
+      max-width: none;
+      margin: 0 0 1em;
+      font-size: 0.88em;
+      line-height: 1.55;
+    }
+    .gate-lab-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.35em;
+      margin-bottom: 0.8em;
+    }
+    .gate-lab-tab {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      text-align-last: center;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.6em 0.15em;
+      border: 1px solid #435c4b;
+      border-radius: 5px;
+      background: #15241b;
+      color: #a7b7ab;
+      font: 600 0.78em/1.3 var(--font-mono);
+      cursor: var(--circuit-cursor-interactive, pointer);
+    }
+    .gate-lab-tab:hover { border-color: #9caf91; }
+    .gate-lab-tab[aria-pressed="true"] {
+      border-color: #d2b582;
+      background: #3b3525;
+      color: #f0d39f;
+      box-shadow: inset 0 -2px #d2b582;
+    }
+    .gate-lab-tab[aria-disabled="true"] {
+      cursor: var(--circuit-cursor-busy, wait);
+    }
+    .gate-lab-board {
+      position: relative;
+      aspect-ratio: 5 / 2;
+      min-height: 10em;
+      overflow: hidden;
+      border: 1px solid #344c3b;
+      border-radius: 7px;
+      background-color: #111e16;
+      background-image:
+        linear-gradient(#91ad9810 1px, transparent 1px),
+        linear-gradient(90deg, #91ad9810 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .gate-lab-circuit {
+      position: absolute;
+      inset: 0;
+      /* Center the complete circuit, including the narrower input switches.
+         The switch edge is at 26% and the LED center is at 89% of this layer.
+         Express their sizes in panel em units: 5 * 0.8 and 2.8 * 0.72.
+         Moving their common layer preserves every wire endpoint and rebuild. */
+      --gate-layout-switch-width: clamp(48px, 14%, 4em);
+      --gate-layout-led-size: 2.016em;
+      transform: translateX(calc(-7.5% + var(--gate-layout-switch-width) / 2 - var(--gate-layout-led-size) / 4));
+    }
+    .gate-lab-wiring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .gate-lab-wire {
+      fill: none;
+      stroke: #526a54;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      vector-effect: non-scaling-stroke;
+    }
+    .gate-lab-wire-halo { stroke-width: 8; opacity: 0; }
+    .gate-lab-route.is-powered .gate-lab-wire { stroke: #d39b59; }
+    .gate-lab-route.is-powered .gate-lab-wire-halo { opacity: 0.15; }
+    .gate-lab-shape {
+      fill: #233729;
+      stroke: #a7bd99;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .gate-lab-shape-extra { fill: none; }
+    .gate-lab-gate-name {
+      fill: #e0e8d6;
+      font: 600 19px var(--font-mono);
+      text-anchor: middle;
+    }
+    .gate-lab-switch {
+      position: absolute;
+      /* Keep the right edge at 26% so the narrower switch stays on its wire. */
+      right: 74%;
+      top: 25%;
+      width: clamp(48px, 14%, 5em);
+      min-height: 44px;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 0.35em;
+      padding: 0.55em;
+      border: 1px solid #657663;
+      border-radius: 6px;
+      background: #1d2d22;
+      color: #d6dfd1;
+      font: 0.8em/1.25 var(--font-mono);
+      cursor: var(--circuit-cursor-interactive, pointer);
+    }
+    .gate-lab-switch[data-gate-input="b"] { top: 75%; }
+    .gate-lab-board[data-unary="true"] .gate-lab-switch[data-gate-input="a"] { top: 50%; }
+    .gate-lab-switch-name, .gate-lab-switch-setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25em;
+    }
+    .gate-lab-switch-light {
+      width: 0.45em;
+      height: 0.45em;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #3c5140;
+      border: 1px solid #607461;
+    }
+    .gate-lab-toggle {
+      display: block;
+      position: relative;
+      width: 1.6em;
+      height: 0.8em;
+      border: 1px solid #4b604e;
+      border-radius: 3px;
+      background: #0d1710;
+    }
+    .gate-lab-toggle::after {
+      content: "";
+      position: absolute;
+      top: 0.1em;
+      bottom: 0.1em;
+      left: 0.1em;
+      width: 0.55em;
+      border-radius: 1px;
+      background: #94a48c;
+    }
+    .gate-lab-switch[aria-checked="true"] { border-color: #91b881; }
+    .gate-lab-switch[aria-checked="true"] .gate-lab-toggle::after {
+      left: auto;
+      right: 0.1em;
+      background: #add38f;
+    }
+    .gate-lab-switch[aria-checked="true"] .gate-lab-switch-light {
+      background: #94df7f;
+      border-color: #b8efa4;
+      box-shadow: 0 0 6px 2px #7fdb7045;
+    }
+    .gate-lab-switch:disabled { cursor: var(--circuit-cursor-busy, wait); }
+    .gate-lab-switch:hover { background: #293d2c; }
+    .gate-lab-output {
+      position: absolute;
+      left: 82%;
+      top: 50%;
+      width: 14%;
+      height: 0;
+      text-align: center;
+      text-align-last: auto;
+      font: 0.72em/1.4 var(--font-mono);
+      color: #9fbdc9;
+      pointer-events: none;
+    }
+    .gate-lab-led {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2.8em;
+      height: 2.8em;
+      border: 2px solid #59849a;
+      border-radius: 50%;
+      background: #1b3542;
+    }
+    .gate-lab-output[data-on="true"] .gate-lab-led {
+      background: #77cefa;
+      border-color: #c3edff;
+      box-shadow: 0 0 10px 3px #62bff54a, inset -3px -3px #3c91bd;
+    }
+    .gate-lab-led-label { display: block; padding-top: 2em; white-space: nowrap; }
+    .gate-lab-led-state { display: block; }
+    .gate-lab :is(button):focus-visible {
+      outline: 2px solid #bcd9c0;
+      outline-offset: 3px;
+    }
+    .gate-lab [hidden] { display: none !important; }
+    .panel-content .gate-lab-status {
+      min-height: 1.5em;
+      margin: 0.8em 0 1em;
+      color: #c9dbc7;
+      font: 0.85em/1.5 var(--font-mono);
+      text-align: center;
+      text-align-last: auto;
+    }
+    .gate-lab-truth {
+      border-collapse: collapse;
+      width: 100%;
+      font: 0.85em/1.5 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #bdcdbd;
+    }
+    .gate-lab-truth caption {
+      padding: 0 0 0.6em;
+      color: #d0dccb;
+      text-align: left;
+      text-align-last: auto;
+      font-size: 0.95em;
+    }
+    .gate-lab-truth th, .gate-lab-truth td {
+      padding: 0.4em;
+      border-bottom: 1px solid #304535;
+      text-align: center;
+      text-align-last: auto;
+    }
+    .gate-lab-truth th { font-weight: 600; color: #d1dec9; }
+    .gate-lab-truth .is-current { background: #b69b6130; color: #f1ddb3; }
+    .gate-lab-truth .is-current td:first-child { box-shadow: inset 3px 0 #ddba7e; }
+    .panel-content .gate-lab .gate-lab-explanation { margin: 1.5em 0 0; }
+    @container (max-width: 460px) {
+      .gate-lab-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .gate-lab-switch { padding: 0.4em; }
+    }
+    @media (max-width: 480px) {
+      .gate-lab-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (forced-colors: active) {
+      .gate-lab-tab[aria-pressed="true"] { outline: 2px solid Highlight; }
+      .gate-lab-truth .is-current { outline: 2px solid Highlight; }
+      .gate-lab-wire, .gate-lab-shape { stroke: CanvasText; }
+      .gate-lab-shape { fill: Canvas; }
+      .gate-lab-gate-name { fill: CanvasText; }
+      .gate-lab-route.is-powered .gate-lab-wire { stroke: Highlight; }
+    }
+
     /* These small logic demos update only in response to visitor input. */
     .logic-demo {
       margin: 1.25em 0;
@@ -3023,6 +3278,7 @@ THE SOFTWARE.
       document.documentElement.classList.toggle("performance-minimal", mode === "minimal");
       performanceRadios.forEach(input => { input.checked = input.value === mode; });
       if (!refresh) return; // During startup, effect systems are not initialized yet.
+      if (isMinimalPerformance()) finishGateDemoBuild();
 
       hideChipTooltip();
       syncPerformanceTriggers();
@@ -3172,6 +3428,304 @@ THE SOFTWARE.
       syncPerformanceTriggers();
     }
 
+    // About Me: seven combinational gates, with no timers or idle animation loop.
+    const LOGIC_GATE_DEFINITIONS = {
+      AND: {
+        description: "AND turns the LED on only when both A and B are on.",
+        evaluate: (a, b) => a && b,
+        shape: '<path class="gate-lab-shape" d="M270 72H312C344 72 370 94 370 120C370 146 344 168 312 168H270Z" />',
+        inputX: 270, outputX: 370
+      },
+      OR: {
+        description: "OR turns the LED on when at least one switch is on, including when both are on.",
+        evaluate: (a, b) => a || b,
+        shape: '<path class="gate-lab-shape" d="M260 72Q288 120 260 168H300Q346 168 370 120Q346 72 300 72Z" />',
+        inputX: 270.5, outputX: 370
+      },
+      XOR: {
+        description: "XOR turns the LED on when exactly one switch is on. Matching inputs turn it off.",
+        evaluate: (a, b) => a !== b,
+        shape: '<path class="gate-lab-shape" d="M260 72Q288 120 260 168H300Q346 168 370 120Q346 72 300 72Z" /><path class="gate-lab-shape gate-lab-shape-extra" d="M248 72Q276 120 248 168" />',
+        inputX: 258.5, outputX: 370
+      },
+      NOT: {
+        description: "NOT reverses its single input: A off means LED on, and A on means LED off.",
+        evaluate: a => !a,
+        shape: '<path class="gate-lab-shape" d="M276 72L368 120L276 168Z" /><circle class="gate-lab-shape" cx="377" cy="120" r="9" />',
+        inputX: 276, outputX: 386
+      },
+      NAND: {
+        description: "NAND is the opposite of AND. The LED stays on unless both switches are on.",
+        evaluate: (a, b) => !(a && b),
+        shape: '<path class="gate-lab-shape" d="M270 72H312C344 72 370 94 370 120C370 146 344 168 312 168H270Z" /><circle class="gate-lab-shape" cx="379" cy="120" r="9" />',
+        inputX: 270, outputX: 388
+      },
+      NOR: {
+        description: "NOR is the opposite of OR. The LED turns on only when both switches are off.",
+        evaluate: (a, b) => !(a || b),
+        shape: '<path class="gate-lab-shape" d="M260 72Q288 120 260 168H300Q346 168 370 120Q346 72 300 72Z" /><circle class="gate-lab-shape" cx="379" cy="120" r="9" />',
+        inputX: 270.5, outputX: 388
+      },
+      XNOR: {
+        description: "XNOR is the opposite of XOR. The LED turns on only when the switches match.",
+        evaluate: (a, b) => a === b,
+        shape: '<path class="gate-lab-shape" d="M260 72Q288 120 260 168H300Q346 168 370 120Q346 72 300 72Z" /><path class="gate-lab-shape gate-lab-shape-extra" d="M248 72Q276 120 248 168" /><circle class="gate-lab-shape" cx="379" cy="120" r="9" />',
+        inputX: 258.5, outputX: 388
+      }
+    };
+    let activeGateDemo = null;
+
+    function logicGateOutput(gate, a, b = false) {
+      return Number(LOGIC_GATE_DEFINITIONS[gate].evaluate(Boolean(a), Boolean(b)));
+    }
+
+    function logicGateRows(gate) {
+      const inputs = gate === "NOT" ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+      return inputs.map(values => ({ a: values[0], b: values[1], led: logicGateOutput(gate, ...values) }));
+    }
+
+    function logicGateDemoMarkup() {
+      const route = (name, d) => `<g class="gate-lab-route" data-gate-route="${name}">
+        <path class="gate-lab-wire gate-lab-wire-halo" d="${d}" pathLength="1" />
+        <path class="gate-lab-wire" d="${d}" pathLength="1" /></g>`;
+      const input = name => `<button type="button" class="gate-lab-switch" data-gate-input="${name}"
+          role="switch" aria-checked="false" aria-label="Switch ${name.toUpperCase()}"
+          aria-describedby="gate-lab-help" aria-controls="gate-lab-truth gate-lab-status">
+        <span class="gate-lab-switch-name"><strong>${name.toUpperCase()}</strong><span class="gate-lab-switch-light" aria-hidden="true"></span></span>
+        <span class="gate-lab-switch-setting" aria-hidden="true"><span class="gate-lab-toggle"></span><span data-gate-value>0</span></span>
+      </button>`;
+      return `
+          <h2 id="gate-lab-heading">My major, in a nutshell</h2>
+          <section class="gate-lab" data-gate-lab aria-labelledby="gate-lab-heading">
+            <p id="gate-lab-help">Not familiar with digital logic design? Find out what it has to offer!
+              Flip the switches and see how each gate controls the blue LED. 0 means off and 1 means on.</p>
+            <div class="gate-lab-tabs" role="group" aria-label="Choose a logic gate">
+              ${Object.keys(LOGIC_GATE_DEFINITIONS).map(gate => `<button type="button" class="gate-lab-tab"
+                data-logic-gate="${gate}" aria-pressed="${gate === "AND"}" aria-controls="gate-lab-board gate-lab-truth">${gate}</button>`).join("")}
+            </div>
+            <div class="gate-lab-board" id="gate-lab-board" data-gate-board data-unary="false" aria-busy="false">
+              <div class="gate-lab-circuit">
+              <svg class="gate-lab-wiring" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <g data-gate-wires>
+                  ${route("a", "M156 60H210V96H270")}
+                  ${route("b", "M156 180H210V144H270")}
+                  ${route("led", "M534 120H370")}
+                </g>
+                <g data-gate-symbol>
+                  <g data-gate-shape>${LOGIC_GATE_DEFINITIONS.AND.shape}</g>
+                  <text class="gate-lab-gate-name" data-gate-name x="313" y="126">AND</text>
+                </g>
+              </svg>
+              ${input("a")}${input("b")}
+              <div class="gate-lab-output" data-gate-led data-on="false" aria-hidden="true">
+                <span class="gate-lab-led"></span>
+                <span class="gate-lab-led-label">LED<span class="gate-lab-led-state" data-gate-led-state>0 / OFF</span></span>
+              </div>
+              </div>
+            </div>
+            <p class="gate-lab-status" id="gate-lab-status" data-gate-status role="status" aria-live="polite" aria-atomic="true">0 AND 0 = 0 · LED off</p>
+            <table class="gate-lab-truth" id="gate-lab-truth" aria-label="AND gate truth table">
+              <caption>Truth table: all possible combinations</caption>
+              <thead data-gate-table-head><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">LED</th></tr></thead>
+              <tbody data-gate-table-body>
+                <tr class="is-current" aria-current="true"><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td>1</td><td>0</td><td>0</td></tr>
+                <tr><td>1</td><td>1</td><td>1</td></tr>
+              </tbody>
+            </table>
+            <p class="gate-lab-explanation" data-gate-explanation>${LOGIC_GATE_DEFINITIONS.AND.description}</p>
+          </section>`;
+    }
+
+    function finishGateDemoBuild() { activeGateDemo?.finish(); }
+    function disposeGateDemo() {
+      activeGateDemo?.dispose();
+      activeGateDemo = null;
+    }
+
+    function initializeGateDemo() {
+      const demo = panelContent.querySelector("[data-gate-lab]");
+      if (!demo) return;
+      const board = demo.querySelector("[data-gate-board]");
+      const symbol = demo.querySelector("[data-gate-symbol]");
+      const shape = demo.querySelector("[data-gate-shape]");
+      const name = demo.querySelector("[data-gate-name]");
+      const wires = demo.querySelector("[data-gate-wires]");
+      const paths = Array.from(wires.querySelectorAll("path"));
+      const switches = {
+        a: demo.querySelector('[data-gate-input="a"]'),
+        b: demo.querySelector('[data-gate-input="b"]')
+      };
+      const routes = Object.fromEntries(["a", "b", "led"].map(key =>
+        [key, demo.querySelector(`[data-gate-route="${key}"]`)]));
+      const tabs = Array.from(demo.querySelectorAll("[data-logic-gate]"));
+      const led = demo.querySelector("[data-gate-led]");
+      const status = demo.querySelector("[data-gate-status]");
+      const table = demo.querySelector(".gate-lab-truth");
+      const tableHead = demo.querySelector("[data-gate-table-head]");
+      const tableBody = demo.querySelector("[data-gate-table-body]");
+      const explanation = demo.querySelector("[data-gate-explanation]");
+      const state = { gate: "AND", a: false, b: false, pending: null, busy: false };
+      const animations = new Set();
+      let generation = 0;
+      let disposed = false;
+
+      function setRoute(key, d, powered) {
+        routes[key].querySelectorAll("path").forEach(path => path.setAttribute("d", d));
+        routes[key].classList.toggle("is-powered", powered);
+      }
+
+      function render() {
+        const gate = LOGIC_GATE_DEFINITIONS[state.gate];
+        const unary = state.gate === "NOT";
+        const output = logicGateOutput(state.gate, state.a, state.b);
+        board.dataset.unary = String(unary);
+        board.setAttribute("aria-busy", String(state.busy));
+        shape.innerHTML = gate.shape; // Trusted, local SVG definitions only.
+        name.textContent = state.gate;
+        name.setAttribute("x", unary ? "305" : "313");
+        for (const key of ["a", "b"]) {
+          switches[key].setAttribute("aria-checked", String(state[key]));
+          switches[key].querySelector("[data-gate-value]").textContent = Number(state[key]);
+          switches[key].disabled = state.busy;
+        }
+        switches.b.hidden = unary;
+        routes.b.style.display = unary ? "none" : "";
+        setRoute("a", unary ? `M156 120H${gate.inputX}` : `M156 60H210V96H${gate.inputX}`, state.a);
+        setRoute("b", `M156 180H210V144H${gate.inputX}`, state.b && !unary);
+        setRoute("led", `M534 120H${gate.outputX}`, Boolean(output));
+        tabs.forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.logicGate === state.gate));
+          button.setAttribute("aria-disabled", String(state.busy));
+        });
+        led.dataset.on = String(Boolean(output) && !state.busy);
+        demo.querySelector("[data-gate-led-state]").textContent = state.busy ? "..." : `${output} / ${output ? "ON" : "OFF"}`;
+        table.setAttribute("aria-label", `${state.gate} gate truth table`);
+        tableHead.innerHTML = `<tr><th scope="col">A</th>${unary ? "" : '<th scope="col">B</th>'}<th scope="col">LED</th></tr>`;
+        tableBody.innerHTML = logicGateRows(state.gate).map(row => {
+          const current = row.a === Number(state.a) && (unary || row.b === Number(state.b));
+          return `<tr${current ? ' class="is-current" aria-current="true"' : ""}><td>${row.a}</td>${unary ? "" : `<td>${row.b}</td>`}<td>${row.led}</td></tr>`;
+        }).join("");
+        explanation.textContent = gate.description;
+        status.textContent = state.busy ? `Building ${state.pending} gate...`
+          : `${unary ? `NOT ${Number(state.a)}` : `${Number(state.a)} ${state.gate} ${Number(state.b)}`} = ${output} · LED ${output ? "on" : "off"}`;
+      }
+
+      function cancelAnimations() {
+        for (const animation of animations) animation.cancel();
+        animations.clear();
+      }
+
+      function clearBuildStyles() {
+        for (const element of [symbol, wires, switches.a, switches.b]) element.style.removeProperty("opacity");
+        paths.forEach(path => path.style.removeProperty("stroke-dashoffset"));
+      }
+
+      function finish() {
+        if (disposed || !state.busy) return;
+        generation += 1;
+        cancelAnimations();
+        state.gate = state.pending || state.gate;
+        state.pending = null;
+        state.busy = false;
+        clearBuildStyles();
+        render();
+      }
+
+      function animate(element, frames, duration, delay = 0) {
+        const animation = element.animate(frames, { duration, delay, easing: "ease-in-out", fill: "both" });
+        animations.add(animation);
+        return animation.finished.catch(() => {});
+      }
+
+      async function chooseGate(next) {
+        if (disposed || state.busy || next === state.gate || !Object.hasOwn(LOGIC_GATE_DEFINITIONS, next)) return;
+        if (reducedMotion.matches || isMinimalPerformance() || mediaViewerPaused || typeof symbol.animate !== "function") {
+          state.gate = next;
+          render();
+          return;
+        }
+        const token = ++generation;
+        const wasUnary = state.gate === "NOT";
+        const unary = next === "NOT";
+        state.pending = next;
+        state.busy = true;
+        render();
+        try {
+          // Retract each route toward its switch / LED, then remove the gate.
+          wires.style.opacity = "0";
+          symbol.style.opacity = "0";
+          paths.forEach(path => { path.style.strokeDashoffset = "1"; });
+          const disconnect = [
+            animate(wires, [{ opacity: 1 }, { opacity: 0 }], 240),
+            animate(symbol, [{ opacity: 1 }, { opacity: 0 }], 150, 130),
+            ...paths.map(path => animate(path, [{ strokeDashoffset: "0" }, { strokeDashoffset: "1" }], 240))
+          ];
+          if (unary) {
+            switches.b.style.opacity = "0";
+            disconnect.push(animate(switches.b, [{ opacity: 1 }, { opacity: 0 }], 180, 80));
+          }
+          await Promise.all(disconnect);
+          if (disposed || generation !== token) return;
+          cancelAnimations();
+
+          state.gate = next;
+          render();
+          symbol.style.opacity = "1";
+          switches.b.style.opacity = "1";
+          const assemble = [animate(symbol, [{ opacity: 0 }, { opacity: 1 }], 180)];
+          if (wasUnary !== unary) {
+            assemble.push(animate(switches.a, [{ top: wasUnary ? "50%" : "25%" }, { top: unary ? "50%" : "25%" }], 180));
+            if (!unary) assemble.push(animate(switches.b, [{ opacity: 0 }, { opacity: 1 }], 180));
+          }
+          await Promise.all(assemble);
+          if (disposed || generation !== token) return;
+          cancelAnimations();
+
+          wires.style.opacity = "1";
+          paths.forEach(path => { path.style.strokeDashoffset = "0"; });
+          await Promise.all([
+            animate(wires, [{ opacity: 0 }, { opacity: 1 }], 260),
+            ...paths.map(path => animate(path, [{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }], 260))
+          ]);
+        } finally {
+          if (!disposed && generation === token) finish();
+        }
+      }
+
+      function onClick(event) {
+        const button = event.target.closest("button");
+        if (!button || !demo.contains(button) || state.busy || disposed) return;
+        if (button.hasAttribute("data-logic-gate")) {
+          // A rejected animation still commits a complete, usable circuit.
+          chooseGate(button.dataset.logicGate).catch(finish);
+        } else if (button.hasAttribute("data-gate-input")) {
+          const input = button.dataset.gateInput;
+          if (input === "b" && state.gate === "NOT") return;
+          state[input] = !state[input];
+          render();
+        }
+      }
+
+      demo.addEventListener("click", onClick);
+      activeGateDemo = {
+        finish,
+        dispose() {
+          disposed = true;
+          generation += 1;
+          cancelAnimations();
+          demo.removeEventListener("click", onClick);
+        }
+      };
+      render(); // AND is present immediately. Opening the chip never starts a build.
+    }
+
+    chipPanel.addEventListener("close", disposeGateDemo);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) finishGateDemoBuild();
+    });
+
     // Edit the content for each chip here.
     // Internal eyebrows automatically match the external chip alias and name.
     // These strings contain HTML written by you, not visitor input.
@@ -3201,6 +3755,14 @@ THE SOFTWARE.
             in computer architecture and digital logic design.
           </p>
 
+          <p>
+            This website is a space to share the projects I’m developing,
+            the decisions behind them, and what I learn along the way.
+            I also share the experiences that have shaped who I am.
+          </p>
+
+          ${logicGateDemoMarkup()}
+
           <h2>My concentrations</h2>
           <ul>
             <li>Semiconductors &amp; Microelectronics</li>
@@ -3210,7 +3772,7 @@ THE SOFTWARE.
           <p>
             I enjoy exploring how logic gates, instructions,
             memory systems, and programs come together to form
-            a working system.
+            a physical working system.
           </p>
 
           <h2>What concepts interest me</h2>
@@ -3234,12 +3796,6 @@ THE SOFTWARE.
                       aria-label="Teaching assistant experience in Microprocessor Systems and Interfacing">teaching assistant</button></li>
             <li>Cybersecurity</li>
           </ul>
-
-          <p>
-            This website is a space to share the projects I’m developing,
-            the decisions behind them, and what I learn along the way.
-            I also share the experiences that have shaped who I am.
-          </p>
 
           <h2>Recent achievements I’m proud to share</h2>
           <ul>
@@ -3703,6 +4259,7 @@ HALT</code></pre>
     }
 
     function setChipPanelContent(chip, html) {
+      disposeGateDemo();
       hideChipTooltip();
       panelLabel.textContent = readChipLabel(chip, ".chip-index")
         .replace(/^ALIAS\s*:\s*/i, "");
@@ -3714,6 +4271,7 @@ HALT</code></pre>
         panelContent.prepend(eyebrow);
       }
       eyebrow.textContent = readChipLabel(chip, ".chip-name");
+      initializeGateDemo();
       initializeIsaDemo();
       initializeLogicProjectDemos();
       initializeProjectTrivia();
@@ -4388,6 +4946,7 @@ HALT</code></pre>
     // Respect a motion-preference change while the page is open.
     reducedMotion.addEventListener("change", () => {
       if (reducedMotion.matches) {
+        finishGateDemoBuild();
         stopChipBackground();
       } else if (chipPanel.open) {
         startChipBackground();
@@ -4458,6 +5017,7 @@ HALT</code></pre>
     }
 
     async function closeChip() {
+      finishGateDemoBuild();
       if (projectsBoard.open && archiveSelection) return closeArchiveCollection();
       if (openChipId === null || cameraMoving) return;
 
@@ -5191,6 +5751,7 @@ HALT</code></pre>
     function setMediaViewerPaused(paused) {
       if (paused === mediaViewerPaused) return;
       mediaViewerPaused = paused;
+      if (paused) finishGateDemoBuild();
       document.body.classList.toggle("media-viewer-open", paused);
 
       if (paused) {
