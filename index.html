@@ -1675,7 +1675,6 @@ THE SOFTWARE.
       cursor: var(--circuit-cursor-interactive, pointer);
     }
     #video-seek { flex: 1; width: 100%; }
-    #video-volume { width: clamp(60px, 10vw, 110px); }
     .video-slider:not(:disabled):hover {
       --video-trace-active: #d4bc8d;
     }
@@ -3174,7 +3173,7 @@ THE SOFTWARE.
     <figure>
       <img id="enlarged-image" alt="" />
       <div id="video-player" hidden>
-        <video id="enlarged-video" controls playsinline preload="none" tabindex="0"
+        <video id="enlarged-video" playsinline preload="none" tabindex="0"
                aria-label="Video player" hidden>
           Your browser does not support embedded video.
         </video>
@@ -3186,9 +3185,6 @@ THE SOFTWARE.
           </div>
           <div class="video-actions">
             <button id="video-play" class="video-control" type="button" aria-label="Play video">Play</button>
-            <button id="video-mute" class="video-control" type="button" aria-label="Mute video">Mute</button>
-            <input id="video-volume" class="video-slider" type="range" min="0" max="1"
-                   step="0.05" value="1" aria-label="Volume" />
             <button id="video-speed" class="video-control" type="button"
                     aria-label="Playback speed: 1x. Activate to change speed.">1x</button>
             <button id="video-fullscreen" class="video-control" type="button"
@@ -5580,13 +5576,10 @@ HALT</code></pre>
     const videoPlay = document.querySelector("#video-play");
     const videoSeek = document.querySelector("#video-seek");
     const videoTime = document.querySelector("#video-time");
-    const videoMute = document.querySelector("#video-mute");
-    const videoVolume = document.querySelector("#video-volume");
     const videoSpeed = document.querySelector("#video-speed");
     const videoFullscreen = document.querySelector("#video-fullscreen");
     let videoScrubbing = false;
     let videoRequestId = 0;
-    let lastVideoVolume = 1;
 
     function formatVideoTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
@@ -5630,14 +5623,6 @@ HALT</code></pre>
       videoSeek.setAttribute("aria-valuetext", seekable
         ? `${formatVideoTime(position)} of ${formatVideoTime(duration)}` : "Video duration unavailable");
       videoTime.textContent = `${formatVideoTime(position)} / ${formatVideoTime(seekable ? duration : NaN)}`;
-      const muted = enlargedVideo.muted || enlargedVideo.volume === 0;
-      videoMute.textContent = muted ? "Unmute" : "Mute";
-      videoMute.setAttribute("aria-label", muted ? "Unmute video" : "Mute video");
-      if (!muted) lastVideoVolume = enlargedVideo.volume;
-      videoVolume.value = muted ? 0 : enlargedVideo.volume;
-      const volumePercent = Math.round(Number(videoVolume.value) * 100);
-      videoVolume.style.setProperty("--video-progress", `${volumePercent}%`);
-      videoVolume.setAttribute("aria-valuetext", `${volumePercent} percent`);
       videoSpeed.textContent = `${enlargedVideo.playbackRate}x`;
       videoSpeed.setAttribute("aria-label", `Playback speed: ${enlargedVideo.playbackRate}x. Activate to change speed.`);
     }
@@ -5671,14 +5656,6 @@ HALT</code></pre>
       syncVideoControls();
     }
 
-    function toggleVideoMute() {
-      if (enlargedVideo.muted || enlargedVideo.volume === 0) {
-        if (enlargedVideo.volume === 0) enlargedVideo.volume = lastVideoVolume || 1;
-        enlargedVideo.muted = false;
-      } else enlargedVideo.muted = true;
-      syncVideoControls();
-    }
-
     videoPlay.addEventListener("click", toggleViewerVideo);
     enlargedVideo.addEventListener("click", toggleViewerVideo);
     videoSeek.addEventListener("pointerdown", () => { videoScrubbing = true; });
@@ -5691,12 +5668,6 @@ HALT</code></pre>
     videoSeek.addEventListener("change", finishVideoScrub);
     window.addEventListener("pointerup", finishVideoScrub);
     window.addEventListener("pointercancel", finishVideoScrub);
-    videoMute.addEventListener("click", toggleVideoMute);
-    videoVolume.addEventListener("input", () => {
-      enlargedVideo.volume = Math.max(0, Math.min(1, Number(videoVolume.value)));
-      enlargedVideo.muted = enlargedVideo.volume === 0;
-      syncVideoControls();
-    });
     videoSpeed.addEventListener("click", () => {
       const rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
       enlargedVideo.playbackRate = rates[(rates.indexOf(enlargedVideo.playbackRate) + 1) % rates.length];
@@ -5726,13 +5697,11 @@ HALT</code></pre>
       } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         seekViewerVideo(enlargedVideo.currentTime + (event.key === "ArrowRight" ? 5 : -5));
-      } else if (event.key.toLowerCase() === "m") {
-        event.preventDefault(); toggleVideoMute();
       }
     });
     // Event-driven updates only; no extra animation loop behind the viewer.
     for (const event of ["loadedmetadata", "durationchange", "timeupdate", "play", "pause",
-                         "ended", "volumechange", "ratechange", "emptied", "error"]) {
+                         "ended", "ratechange", "emptied", "error"]) {
       enlargedVideo.addEventListener(event, syncVideoControls);
     }
     enlargedVideo.addEventListener("playing", () => {
@@ -5742,7 +5711,7 @@ HALT</code></pre>
       }
       syncVideoControls();
     });
-    // Keep native controls in the markup as a fallback until these are wired up.
+    // Use the themed controls for playback, seeking, speed, and fullscreen.
     enlargedVideo.controls = false;
     videoControls.hidden = false;
     syncVideoControls();
