@@ -7420,7 +7420,7 @@ HALT</code></pre>
               FIFO data buffer.
             </p>
             <ul>
-              <li>Supported AHB burst transfers</li>
+              <li>Added support for AHB burst transfers</li>
               <li>Implemented USB bit-stuffing and CRC-based error detection</li>
               <li>Formally presented overall design using timing waveforms and end-to-end testbench demonstrations</li>
             </ul>
@@ -7450,10 +7450,6 @@ HALT</code></pre>
             <h2>AHB FIR Filter</h2>
             <p class="entry-meta">August - December 2025 · SystemVerilog</p>
             <p>
-              I was the first to finish the AHB FIR filter in my ASIC Design Lab
-              course, passing all instructor test cases on my first submission.
-            </p>
-            <p>
               A finite impulse response (FIR) filter forms each output from a
               weighted combination of a fixed number of recent input samples.
               In my four-tap design, registers store four samples, four
@@ -7468,6 +7464,10 @@ HALT</code></pre>
               and registered write controls to align each write with its data
               phase. Multiplexers select the read data, with read-after-write
               hazard logic handling dependent transfers.
+            </p>
+            <p>
+              I was the first to finish the AHB FIR filter in my ASIC Design Lab
+              course, passing all instructor test cases on my first submission.
             </p>
 
             <figure>
