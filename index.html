@@ -7419,6 +7419,14 @@ HALT</code></pre>
               including an AHB bus subordinate, receiver and transmitter modules, and a
               FIFO data buffer.
             </p>
+            <p>
+              USB (Universal Serial Bus) is a standard for exchanging data between
+              a host, such as a computer, and connected devices. The AHB (Advanced
+              High-performance Bus) interface forms the processor-facing side of
+              my transceiver, providing memory-mapped access to data and control
+              registers. Bus reads and writes connect the processor to the USB
+              transmit/receive logic, while the FIFO buffers data between transfers.
+            </p>
             <ul>
               <li>Added support for AHB burst transfers</li>
               <li>Implemented USB bit-stuffing and CRC-based error detection</li>
@@ -7449,6 +7457,11 @@ HALT</code></pre>
           <section class="portfolio-entry">
             <h2>AHB FIR Filter</h2>
             <p class="entry-meta">August - December 2025 · SystemVerilog</p>
+            <p>
+              I designed a synthesizable FIR filtering peripheral in SystemVerilog,
+              combining a register-based datapath, a control state machine, and an
+              AHB interface.
+            </p>
             <p>
               A finite impulse response (FIR) filter forms each output from a
               weighted combination of a fixed number of recent input samples.
@@ -7499,11 +7512,13 @@ HALT</code></pre>
               distribute wildflower seeds across varied terrain. I worked in a
               four-person team.
             </p>
-            <ul>
-              <li>Implemented PID closed-loop motor control with H-bridge drivers and PWM speed and direction control</li>
-              <li>Integrated motor control with the power, movement, and sensor subsystems</li>
-              <li>Collaborated on terrain, proximity, and GPS sensing for path following and obstacle avoidance</li>
-            </ul>
+            <p>
+              I implemented PID closed-loop motor control with H-bridge drivers
+              and PWM to control speed and direction, then integrated it with the
+              robot's power, movement, and sensor subsystems. I also collaborated
+              on terrain, proximity, and GPS sensing for path following and
+              obstacle avoidance.
+            </p>
 
             <button type="button" class="video-expand"
                     data-video-src="videos/seed.mp4"
@@ -7534,10 +7549,10 @@ HALT</code></pre>
               adjustable tempo and volume, and modular sample packs. I worked in a
               four-person team.
             </p>
-            <ul>
-              <li>Added push-button recording and playback for interactive sequencing</li>
-              <li>Used an LCD to display feedback while the user created and played patterns</li>
-            </ul>
+            <p>
+              I added push-button recording and playback for interactive sequencing,
+              with an LCD providing feedback as users created and played patterns.
+            </p>
 
             <button type="button" class="video-expand"
                     data-video-src="videos/drum.mp4"
