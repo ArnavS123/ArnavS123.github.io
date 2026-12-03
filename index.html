@@ -7519,6 +7519,25 @@ HALT</code></pre>
               on terrain, proximity, and GPS sensing for path following and
               obstacle avoidance.
             </p>
+            <p>
+              Overall, the Seed Distributor was designed to follow GPS waypoints,
+              detect obstacles, and dispense wildflower seeds at designated
+              locations to help restore native habitats. Remote manual control
+              let the user take over movement and seed dispensing when needed.
+            </p>
+            <h3>Selected specifications and test results</h3>
+            <ul>
+              <li><strong>Travel speed:</strong> Approximately 1 foot per second
+                (0.7 mph) during testing</li>
+              <li><strong>Seed dispersal:</strong> A target radius of 2.5 meters;
+                paper seed substitutes traveled over 10 feet forward in testing</li>
+              <li><strong>Hopper load:</strong> Tested with approximately 5 pounds
+                of rice while the robot continued to move normally</li>
+              <li><strong>Hatch response:</strong> The servo opened the hatch in
+                approximately 0.5 seconds</li>
+              <li><strong>Autonomous control:</strong> A 20 Hz control loop, with
+                a 100-waypoint seeding mission verified using simulated GPS data</li>
+            </ul>
 
             <button type="button" class="video-expand"
                     data-video-src="videos/seed.mp4"
@@ -7550,8 +7569,11 @@ HALT</code></pre>
               four-person team.
             </p>
             <p>
-              I added push-button recording and playback for interactive sequencing,
-              with an LCD providing feedback as users created and played patterns.
+              I added push-button recording and playback for interactive sequencing.
+              The keypad let users adjust the playback tempo, with the selected
+              setting shown on the LCD. Shift registers and LEDs kept track of
+              the sequence and highlighted the current step as the 16-step
+              pattern played.
             </p>
 
             <button type="button" class="video-expand"
