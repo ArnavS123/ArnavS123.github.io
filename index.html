@@ -1060,7 +1060,9 @@ THE SOFTWARE.
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 1;
+      /* Resting wires are solid at every panel size. Normalized dashes are
+         enabled only during rebuilding, with SVG-scaled strokes. */
+      stroke-dasharray: none;
       stroke-dashoffset: 0;
       vector-effect: non-scaling-stroke;
     }
@@ -2233,6 +2235,56 @@ THE SOFTWARE.
       height: 100%;
     }
 
+    /* Inner collections show storage hardware instead of another outer CPU chip. */
+    .collection-chip .chip-inset { opacity: 0.45; }
+    .collection-chip .chip-index { font-size: 8px; letter-spacing: 1.5px; }
+    .collection-contacts { stroke-width: 3.5; }
+    .collection-details {
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 350ms ease;
+    }
+    .circuit > g.content-open .collection-details { opacity: 0; }
+    .collection-rail {
+      fill: none;
+      stroke: var(--chip-accent);
+      stroke-width: 0.8;
+      opacity: 0.38;
+    }
+    .register-cell {
+      fill: #0c1511;
+      fill-opacity: 0.55;
+      stroke: var(--chip-border);
+      stroke-width: 0.8;
+    }
+    .register-cell.is-bank-selected {
+      fill: var(--chip-accent);
+      fill-opacity: 0.20;
+      stroke: var(--chip-accent);
+      stroke-opacity: 0.65;
+    }
+    .register-cell-mark {
+      fill: none;
+      stroke: var(--chip-accent);
+      stroke-width: 0.7;
+      opacity: 0.4;
+    }
+    .cache-tier {
+      fill: var(--chip-fill);
+      stroke: var(--chip-border);
+      stroke-width: 1;
+    }
+    .cache-bank {
+      fill: #0c1414;
+      fill-opacity: 0.6;
+      stroke: var(--chip-accent);
+      stroke-opacity: 0.45;
+      stroke-width: 0.8;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .collection-details { transition: none; }
+    }
+
     .projects-toolbar {
       position: absolute;
       right: 20px;
@@ -2835,11 +2887,11 @@ THE SOFTWARE.
       </g>
 
       <g data-from="rf" data-to="control">
-        <path d="M 630 460 V 360 H 540 V 230" />
+        <path d="M 630 460 V 320 H 540 V 230" />
         <path class="wire-secondary"
-              d="M 590 460 V 372 H 500 V 230" />
+              d="M 590 460 V 332 H 500 V 230" />
         <path class="wire-ternary"
-              d="M 670 460 V 348 H 580 V 230" />
+              d="M 670 460 V 308 H 580 V 230" />
       </g>
 
       <!-- CU right pins to ALU top pins; lanes keep their order around the bends. -->
@@ -2854,26 +2906,26 @@ THE SOFTWARE.
       <!-- Small gaps beneath wire bridges mean these crossings are NOT junctions.
            Keep this decorative group outside the data-from/data-to route groups. -->
       <g stroke="#111713" stroke-width="8" aria-hidden="true" pointer-events="none">
-        <path d="M 534 288 Q 540 276 546 288" />
-        <path d="M 574 288 Q 580 276 586 288" />
-        <path d="M 574 304 Q 580 292 586 304" />
+        <path d="M 624 380 Q 630 368 636 380" />
+        <path d="M 664 380 Q 670 368 676 380" />
+        <path d="M 664 396 Q 670 384 676 396" />
       </g>
 
       <!-- ALU left pins tap the CU-RF bus. Each full route includes its shared
            RF-to-junction segment, so forward and reverse pulses follow the wiring. -->
       <g data-from="rf" data-to="alu">
-        <path d="M 630 460 V 360 H 540 V 304 H 574 Q 580 292 586 304 H 768 V 230 H 850" />
+        <path d="M 630 460 V 396 H 664 Q 670 384 676 396 H 768 V 230 H 850" />
         <path class="wire-secondary"
-              d="M 590 460 V 372 H 500 V 288 H 534 Q 540 276 546 288 H 574 Q 580 276 586 288 H 750 V 198 H 850" />
+              d="M 590 460 V 380 H 624 Q 630 368 636 380 H 664 Q 670 368 676 380 H 750 V 198 H 850" />
         <path class="wire-ternary"
-              d="M 670 460 V 348 H 580 V 320 H 784 V 262 H 850" />
+              d="M 670 460 V 412 H 784 V 262 H 850" />
       </g>
 
       <!-- Filled dots are the three actual electrical junctions. -->
       <g stroke="#111713" stroke-width="1.5" aria-hidden="true" pointer-events="none">
-        <circle cx="500" cy="288" r="4" fill="#4d4032" />
-        <circle cx="540" cy="304" r="4" fill="#78583e" />
-        <circle cx="580" cy="320" r="4" fill="#536e7c" />
+        <circle cx="590" cy="380" r="4" fill="#4d4032" />
+        <circle cx="630" cy="396" r="4" fill="#78583e" />
+        <circle cx="670" cy="412" r="4" fill="#536e7c" />
       </g>
 
       <g data-from="alu" data-to="memory">
@@ -3615,7 +3667,11 @@ THE SOFTWARE.
 
       function clearBuildStyles() {
         for (const element of [symbol, wires, switches.a, switches.b]) element.style.removeProperty("opacity");
-        paths.forEach(path => path.style.removeProperty("stroke-dashoffset"));
+        paths.forEach(path => {
+          path.style.removeProperty("stroke-dashoffset");
+          path.style.removeProperty("stroke-dasharray");
+          path.style.removeProperty("vector-effect");
+        });
       }
 
       function finish() {
@@ -3652,7 +3708,14 @@ THE SOFTWARE.
           // Retract each route toward its switch / LED, then remove the gate.
           wires.style.opacity = "0";
           symbol.style.opacity = "0";
-          paths.forEach(path => { path.style.strokeDashoffset = "1"; });
+          paths.forEach(path => {
+            // Non-scaling strokes also keep dashes in screen units, which can
+            // leave gaps when a normalized path is enlarged. Scale the temporary
+            // rebuild dashes with the SVG; finish() restores solid 2px wires.
+            path.style.vectorEffect = "none";
+            path.style.strokeDasharray = "1";
+            path.style.strokeDashoffset = "1";
+          });
           const disconnect = [
             animate(wires, [{ opacity: 1 }, { opacity: 0 }], 240),
             animate(symbol, [{ opacity: 1 }, { opacity: 0 }], 150, 130),
@@ -4632,6 +4695,14 @@ HALT</code></pre>
       render();
     }
 
+    // Opened chips fill up to about 91% of the viewport width / 93% of its height.
+    // Lower these values for a closer view; keep them above 240 / 160 so the
+    // chip body stays on screen. Overview layouts use their own viewBoxes.
+    const OPEN_CHIP_VIEW = {
+      minWidth: 264,
+      minHeight: 172
+    };
+
     function getChipView(id) {
       const viewport = svg.getBoundingClientRect();
       const aspect = viewport.width / viewport.height;
@@ -4645,7 +4716,7 @@ HALT</code></pre>
       const centerY =
         matrix.f + Number(body.getAttribute("height")) / 2;
 
-      const width = Math.max(300, 220 * aspect);
+      const width = Math.max(OPEN_CHIP_VIEW.minWidth, OPEN_CHIP_VIEW.minHeight * aspect);
       const height = width / aspect;
 
       return [
@@ -7687,7 +7758,7 @@ HALT</code></pre>
       }
     };
 
-    // One shared circuit implementation keeps both sections identical.
+    // Shared navigation, with separate register-bank and cache-package artwork.
     const collectionBoards = {
       rf: {
         title: "PAST PROJECTS", description: "Personal and academic project collections",
@@ -7710,6 +7781,96 @@ HALT</code></pre>
     let activeCollection = collectionBoards.rf;
     const archiveChips = {};
 
+    // Keep the same connection tips on every inner design. The desktop wires
+    // meet x=-14/254, and the mobile wires meet y=-14/174 at x=80/120/160.
+    function collectionChipMarkup(parentId, id) {
+      const registers = parentId === "rf";
+      const deeperCache = id === "internships";
+      const contacts = `<g class="pins collection-contacts" aria-hidden="true">
+        <path d="M -14 48 H 6 M -14 80 H 6 M -14 112 H 6
+          M 224 48 H 254 M 224 80 H 254 M 224 112 H 254
+          M 80 -14 V 6 M 120 -14 V 6 M 160 -14 V 6
+          M 80 146 V 174 M 120 146 V 174 M 160 146 V 174" />
+      </g>`;
+      let layers = "";
+      let details = "";
+      if (registers) {
+        // Two words of eight storage cells; highlight the high or low half.
+        for (let row = 0; row < 2; row++) {
+          for (let column = 0; column < 8; column++) {
+            const x = 22 + column * 25;
+            const y = 117 + row * 17;
+            const selected = id === "personal" ? column < 4 : column >= 4;
+            details += `<rect class="register-cell${selected ? " is-bank-selected" : ""}"
+              x="${x}" y="${y}" width="21" height="12" rx="1.5" />
+              <path class="register-cell-mark" d="M ${x + 5} ${y + 4} H ${x + 16}
+                M ${x + 5} ${y + 8} H ${x + 12}" />`;
+          }
+        }
+        details += `<path class="collection-rail" d="M 14 112 V 150 H 226 V 112
+            M 22 108 H 218 M 120 108 V 112 M 120 129 V 134
+            M 196 18 H 218 V 36 H 196 Z M 200 24 H 214 M 200 30 H 210" />`;
+      } else {
+        // L2 has more visible layers and a denser bank array than L1.
+        for (const offset of (deeperCache ? [12, 8, 4] : [12])) {
+          layers += `<path class="cache-tier" aria-hidden="true"
+            transform="translate(${offset} ${offset})"
+            d="M 10 0 H 218 L 228 10 V 138 L 218 148 H 10 L 0 138 V 10 Z" />`;
+        }
+        const rows = deeperCache ? 2 : 1;
+        for (let row = 0; row < rows; row++) {
+          for (let column = 0; column < 4; column++) {
+            const x = 20 + column * 48;
+            const y = 115 + row * 11;
+            const height = deeperCache ? 8 : 19;
+            details += `<rect class="cache-bank" x="${x}" y="${y}"
+              width="40" height="${height}" rx="1" />
+              <path class="collection-rail" d="M ${x + 6} ${y + 3} V ${y + height - 3}
+                M ${x + 34} ${y + 3} V ${y + height - 3}" />`;
+          }
+        }
+        details += `<path class="collection-rail" d="M 20 110 H 204
+          M 186 20 H 208 M 186 26 H 208${deeperCache ? " M 186 32 H 208" : ""}" />`;
+      }
+      const outline = registers
+        ? "M 12 0 H 228 L 240 12 V 148 L 228 160 H 12 L 0 148 V 12 Z"
+        : "M 10 0 H 218 L 228 10 V 138 L 218 148 H 10 L 0 138 V 10 Z";
+      return `${layers}${contacts}
+        <path class="chip-body" d="${outline}" />
+        <rect class="chip-inset" x="10" y="10"
+          width="${registers ? 220 : 208}" height="${registers ? 140 : 128}" rx="2" />
+        <g class="collection-details" aria-hidden="true">${details}</g>
+        <text class="chip-index" x="20" y="30"></text>
+        <text class="chip-name" x="20" y="66"></text>
+        <text class="chip-description" x="20" y="${registers ? 95 : 103}"></text>`;
+    }
+
+    function addMacChipHalo(chip) {
+      if (!IS_MAC || !EFFECTS.macChipHalos || chip.querySelector(".mac-chip-halo")) return;
+      const body = chip.querySelector(".chip-body");
+      if (!body) return;
+      const halo = document.createElementNS(SVG_NS, "g");
+      halo.setAttribute("class", "mac-chip-halo");
+      halo.setAttribute("aria-hidden", "true");
+      for (const [width, opacity] of [[12, 0.10], [7, 0.18], [3, 0.35]]) {
+        const outline = body.cloneNode(false);
+        outline.removeAttribute("class");
+        outline.setAttribute("stroke-width", width);
+        outline.setAttribute("opacity", opacity);
+        halo.append(outline);
+      }
+      chip.insertBefore(halo, body);
+    }
+
+    function createCollectionChip(parentId, id, colorClass) {
+      const chip = document.createElementNS(SVG_NS, "g");
+      chip.setAttribute("class", `${colorClass} collection-chip ${parentId === "rf" ? "register-module" : "cache-module"}`);
+      chip.innerHTML = collectionChipMarkup(parentId, id);
+      // Rebuilt collection boards also receive a halo when the Mac option is on.
+      addMacChipHalo(chip);
+      return chip;
+    }
+
     function configureCollectionBoard(parentId) {
       activeCollectionId = parentId;
       activeCollection = collectionBoards[parentId];
@@ -7724,47 +7885,36 @@ HALT</code></pre>
         `ARNAV SRIVASTAVA / ${activeCollection.title}`;
       projectsBoard.setAttribute("aria-label", activeCollection.description);
       projectsSvg.setAttribute("aria-label", activeCollection.description);
-    for (const [id, title, subtitle, colorClass, alias, titleLines = [title]] of activeCollection.chips) {
-      const chip = chips[colorClass].cloneNode(true);
-      chip.removeAttribute("id");
-      chip.classList.remove("content-open", "is-current");
-      chip.setAttribute("role", "button");
-      chip.setAttribute("tabindex", "0");
-      chip.setAttribute("aria-label", title.toLowerCase());
-      chip.removeAttribute("aria-disabled");
-      // Inline the pins so they remain visible across modal/SVG boundaries.
-      const use = chip.querySelector("use");
-      if (use) {
-        const pins = document.querySelector("#chip-pins").cloneNode(true);
-        pins.removeAttribute("id");
-        use.replaceWith(pins);
+      for (const [id, title, subtitle, colorClass, alias, titleLines = [title]] of activeCollection.chips) {
+        const chip = createCollectionChip(parentId, id, colorClass);
+        chip.setAttribute("role", "button");
+        chip.setAttribute("tabindex", "0");
+        chip.setAttribute("aria-label", title.toLowerCase());
+        chip.querySelector(".chip-index").textContent = "ALIAS: " + alias;
+        const name = chip.querySelector(".chip-name");
+        const registers = parentId === "rf";
+        name.setAttribute("y", registers ? "66" : titleLines.length > 1 ? "60" : "70");
+        name.style.fontSize = title.length > 12 ? "21px" : "27px";
+        // Explicit lines preserve both the full accessible name and the eyebrows.
+        titleLines.forEach((line, index) => {
+          const span = document.createElementNS(SVG_NS, "tspan");
+          span.setAttribute("x", "20");
+          span.setAttribute("dy", index === 0 ? "0" : "22");
+          span.textContent = line;
+          name.append(span);
+        });
+        chip.querySelector(".chip-description").textContent = subtitle;
+        chip.querySelector(".chip-description").style.fontSize = "9px";
+        projectsSvg.append(chip);
+        archiveChips[id] = chip;
+        chip.addEventListener("click", () => openArchiveCollection(id));
+        chip.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openArchiveCollection(id);
+          }
+        });
       }
-      chip.querySelector(".chip-index").textContent = "ALIAS: " + alias;
-      const name = chip.querySelector(".chip-name");
-      name.replaceChildren();
-      name.setAttribute("class", "chip-name");
-      name.setAttribute("y", titleLines.length > 1 ? "70" : "82");
-      name.style.fontSize = title.length > 12 ? "21px" : "";
-      // SVG text needs explicit lines; the full title remains the accessible label.
-      titleLines.forEach((line, index) => {
-        const span = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-        span.setAttribute("x", "24");
-        span.setAttribute("dy", index === 0 ? "0" : "26");
-        span.textContent = line;
-        name.append(span);
-      });
-      chip.querySelector(".chip-description").textContent = subtitle;
-      chip.querySelector(".chip-description").style.fontSize = "9px";
-      projectsSvg.append(chip);
-      archiveChips[id] = chip;
-      chip.addEventListener("click", () => openArchiveCollection(id));
-      chip.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openArchiveCollection(id);
-        }
-      });
-    }
 
       showArchiveCurrentChip();
     }
@@ -7796,7 +7946,7 @@ HALT</code></pre>
       const bounds = projectsSvg.getBoundingClientRect();
       const aspect = bounds.width / bounds.height;
       const matrix = archiveChips[id].transform.baseVal.consolidate().matrix;
-      const width = Math.max(300, 220 * aspect);
+      const width = Math.max(OPEN_CHIP_VIEW.minWidth, OPEN_CHIP_VIEW.minHeight * aspect);
       const height = width / aspect;
       return [matrix.e + 120 - width / 2, matrix.f + 80 - height / 2, width, height];
     }
@@ -8047,24 +8197,8 @@ HALT</code></pre>
     }
 
 
-    // Both boards are now built; add halos only on macOS (never to images).
-    if (IS_MAC && EFFECTS.macChipHalos) {
-      document.querySelectorAll('.circuit > g[role="button"]').forEach(chip => {
-        const body = chip.querySelector(".chip-body");
-        if (!body) return;
-        const halo = document.createElementNS(SVG_NS, "g");
-        halo.setAttribute("class", "mac-chip-halo");
-        halo.setAttribute("aria-hidden", "true");
-        for (const [width, opacity] of [[12, 0.10], [7, 0.18], [3, 0.35]]) {
-          const outline = body.cloneNode(false);
-          outline.removeAttribute("class");
-          outline.setAttribute("stroke-width", width);
-          outline.setAttribute("opacity", opacity);
-          halo.append(outline);
-        }
-        chip.insertBefore(halo, body);
-      });
-    }
+    // Only SVG chip bodies receive halos; dynamic inner designs use the same helper.
+    document.querySelectorAll('.circuit > g[role="button"]').forEach(addMacChipHalo);
     // All navigation state is initialized before synchronizing the two links.
     syncPerformanceTriggers();
   </script>
