@@ -2707,6 +2707,132 @@ THE SOFTWARE.
       .performance-trigger { transition: none; }
       #chip-panel[open] .intro-name-signal { animation: none; }
     }
+    /* QuickNav stays outside the scaled chip content and follows the active board. */
+    .quick-nav {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 30;
+      font: 13px var(--font-body);
+      color: #dfe6dd;
+    }
+    .quick-nav[hidden], .quick-nav [hidden], .quick-nav-transition[hidden] { display: none; }
+    .quick-nav::before {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      right: 0;
+      width: 100%;
+      height: 12px;
+    }
+    .quick-nav button { font: inherit; cursor: var(--circuit-cursor-interactive, pointer); }
+    .quick-nav-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid #82977e;
+      border-radius: 5px;
+      background: #17251e;
+      color: #dfe6dd;
+      font: 12px var(--font-mono) !important;
+      box-shadow: inset 0 -2px #b7a16c;
+      transition: opacity 300ms ease, background-color 150ms ease;
+    }
+    .quick-nav-trigger::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-top: 1px solid #91bfd3;
+      border-left: 1px solid #91bfd3;
+      transform: translateY(2px) rotate(45deg);
+    }
+    .quick-nav-trigger[aria-expanded="true"] { background: #28392e; }
+    .quick-nav button:disabled { opacity: 0.45; cursor: var(--circuit-cursor-busy, wait); }
+    .quick-nav button:focus-visible { outline: 2px solid #91bfd3; outline-offset: 2px; }
+    .quick-nav-panel {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: min(350px, calc(100vw - 32px));
+      max-height: calc(100vh - 88px);
+      max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px;
+      border: 1px solid #627d6b;
+      border-top: 2px solid #b7a16c;
+      border-radius: 8px;
+      background: #14221c;
+      box-shadow: 0 10px 28px #0009;
+      text-align: left;
+    }
+    .quick-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .quick-nav-heading strong { font: bold 14px var(--font-mono); color: #d5c39c; letter-spacing: 0.1em; }
+    .quick-nav-dismiss { border: 0; background: transparent; color: #bfcfc3; min-width: 32px; min-height: 32px; }
+    .quick-nav-panel p { margin: 5px 0 14px; color: #b3c3b7; font-size: 13px; line-height: 1.5; }
+    .quick-nav-list, .quick-nav-children { list-style: none; padding: 0; margin: 0; }
+    .quick-nav-list > li + li { margin-top: 5px; }
+    .quick-nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: #1c2d24;
+      color: #e0e6dc;
+      text-align: left;
+    }
+    .quick-nav-link small {
+      max-width: 54%;
+      color: #9eb8bf;
+      font: 10px/1.4 var(--font-mono);
+      text-align: right;
+      white-space: normal;
+    }
+    .quick-nav-link:not(:disabled):hover { background: #2d4134; }
+    .quick-nav-link[aria-current="page"] { border-color: #ad9c69; background: #30392a; }
+    .quick-nav-children { margin: 5px 0 8px 12px; padding-left: 8px; border-left: 1px solid #63765d; }
+    .quick-nav-children li + li { margin-top: 4px; }
+    .quick-nav-children .quick-nav-link { font-size: 12px; background: #17281f; }
+    .quick-nav-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: #101c17;
+      color: #d6e4dc;
+      font: 13px var(--font-mono);
+      text-align: center;
+      pointer-events: auto;
+      opacity: 0;
+    }
+    .quick-nav-transition::before, .quick-nav-transition::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #91bfd3 20%, #d5ba7e 80%, transparent);
+    }
+    .quick-nav-transition::after { transform: scaleX(0.65); }
+    body.quick-navigating .circuit > g[role="button"] text,
+    body.quick-navigating .collection-details { transition: none; }
+    @media (max-width: 480px) {
+      .quick-nav { right: max(12px, env(safe-area-inset-right)); }
+      .quick-nav-panel { width: min(350px, calc(100vw - 24px)); padding: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quick-nav-trigger { transition: none; }
+    }
+
   </style>
 </head>
 
@@ -2718,6 +2844,41 @@ THE SOFTWARE.
           aria-haspopup="dialog" aria-controls="performance-dialog">
     Experiencing Issues?
   </button>
+  <div id="quick-nav" class="quick-nav" hidden>
+    <button id="quick-nav-trigger" class="quick-nav-trigger" type="button"
+            aria-expanded="false" aria-controls="quick-nav-panel">Quick Navigate</button>
+    <nav id="quick-nav-panel" class="quick-nav-panel" aria-label="Quick navigation" hidden>
+      <div class="quick-nav-heading">
+        <strong>QUICKNAV</strong>
+        <button id="quick-nav-dismiss" class="quick-nav-dismiss" type="button" aria-label="Close Quick Navigate">×</button>
+      </div>
+      <p>Tired of long animations and extra clicks? Jump straight to what I've built with QuickNav.</p>
+      <ul class="quick-nav-list">
+        <li><button type="button" class="quick-nav-link" data-quick-chip="overview"><span>Main circuit</span><small>OVERVIEW</small></button></li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="pc"><span>About me</span><small>PROGRAM COUNTER</small></button></li>
+        <li class="quick-nav-group">
+          <button type="button" class="quick-nav-link" data-quick-chip="rf"><span>Past projects</span><small>REGISTER FILE</small></button>
+          <ul id="quick-nav-projects" class="quick-nav-children">
+            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="personal"><span>Personal projects</span><small>HIGH REGISTERS</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="academic"><span>Academic projects</span><small>LOW REGISTERS</small></button></li>
+          </ul>
+        </li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="control"><span>Signature project</span><small>CONTROL UNIT</small></button></li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="alu"><span>Skills</span><small>ARITHMETIC LOGIC UNIT</small></button></li>
+        <li class="quick-nav-group">
+          <button type="button" class="quick-nav-link" data-quick-chip="memory"><span>Experiences</span><small>CACHE HIERARCHY</small></button>
+          <ul id="quick-nav-experiences" class="quick-nav-children">
+            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="partTime"><span>Part-time jobs</span><small>LEVEL 1 CACHE</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="internships"><span>Internships &amp; research</span><small>LEVEL 2 CACHE</small></button></li>
+          </ul>
+        </li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="io"><span>Connect</span><small>INPUT/OUTPUT CONTROLLER</small></button></li>
+      </ul>
+    </nav>
+  </div>
+  <div id="quick-nav-transition" class="quick-nav-transition" aria-hidden="true" hidden>
+    <span id="quick-nav-transition-label"></span>
+  </div>
   <dialog id="welcome-screen" aria-label="Welcome">
     <div class="welcome-content">
       <h1 id="welcome-title" aria-label="WELCOME">
@@ -3424,6 +3585,12 @@ THE SOFTWARE.
     let cameraMoving = false;
     let contentNavigationBusy = false;
     let introCursorBusy = false;
+    let quickNavigationActive = false;
+    let quickNavHasNavigated = false;
+    const quickNav = document.querySelector("#quick-nav");
+    const quickNavTrigger = document.querySelector("#quick-nav-trigger");
+    const quickNavPanel = document.querySelector("#quick-nav-panel");
+    const quickNavTransition = document.querySelector("#quick-nav-transition");
 
     function navigationIsBusy() {
       return travelling || cameraMoving || archiveBusy || contentNavigationBusy;
@@ -3440,6 +3607,7 @@ THE SOFTWARE.
     function syncPerformanceTriggers() {
       const disabled = navigationIsBusy();
       syncCircuitCursor();
+      syncQuickNav();
       for (const trigger of performanceTriggers) {
         trigger.disabled = disabled;
       }
@@ -3467,7 +3635,9 @@ THE SOFTWARE.
     function openPerformanceSettings() {
       // Also guard queued keyboard/click events before the disabled UI paints.
       if (navigationIsBusy() || performanceDialog.open) return;
+      closeQuickNav();
       performanceDialog.showModal();
+      syncQuickNav();
     }
 
     function setCameraMoving(moving) {
@@ -3780,7 +3950,7 @@ THE SOFTWARE.
       render(); // AND is present immediately. Opening the chip never starts a build.
     }
 
-    chipPanel.addEventListener("close", disposeGateDemo);
+    chipPanel.addEventListener("close", () => { if (!chipPanel.open) disposeGateDemo(); });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) finishGateDemoBuild();
     });
@@ -4734,7 +4904,7 @@ HALT</code></pre>
         .split(/[\s,]+/)
         .map(Number);
 
-      if (reducedMotion.matches) {
+      if (quickNavigationActive || reducedMotion.matches) {
         svg.setAttribute("viewBox", destination.join(" "));
         return Promise.resolve();
       }
@@ -4812,7 +4982,7 @@ HALT</code></pre>
 
     async function fadeChipPanel(opening) {
       const finalOpacity = opening ? "1" : "0";
-      if (reducedMotion.matches) {
+      if (quickNavigationActive || reducedMotion.matches) {
         chipPanel.style.opacity = finalOpacity;
         return;
       }
@@ -5008,7 +5178,7 @@ HALT</code></pre>
     }
 
     // Stop rendering when the chip is closed.
-    chipPanel.addEventListener("close", stopChipBackground);
+    chipPanel.addEventListener("close", () => { if (!chipPanel.open) stopChipBackground(); });
 
     // Respect a motion-preference change while the page is open.
     reducedMotion.addEventListener("change", () => {
@@ -5629,7 +5799,7 @@ HALT</code></pre>
     }
     panelContent.addEventListener("scroll", hideChipTooltip, { passive: true });
     window.addEventListener("resize", hideChipTooltip);
-    chipPanel.addEventListener("close", hideChipTooltip);
+    chipPanel.addEventListener("close", () => { if (!chipPanel.open) hideChipTooltip(); });
 
     const imageViewer = document.querySelector("#image-viewer");
     const enlargedImage = document.querySelector("#enlarged-image");
@@ -5793,6 +5963,7 @@ HALT</code></pre>
       mediaViewerPaused = paused;
       if (paused) finishGateDemoBuild();
       document.body.classList.toggle("media-viewer-open", paused);
+      syncQuickNav();
 
       if (paused) {
         hideChipTooltip();
@@ -6108,7 +6279,7 @@ HALT</code></pre>
       } finally {
         // The board is interactive once revealed; later navigation uses its own flags.
         introCursorBusy = false;
-        syncCircuitCursor();
+        syncPerformanceTriggers();
       }
 
       startBoardEffects();
@@ -6121,8 +6292,9 @@ HALT</code></pre>
       await introWait(ABOUT_ME_DELAY + (EFFECTS.startupWave ? POWER_WAVE_TIME : 0));
 
       if (
-        !travelling &&
-        !cameraMoving &&
+        !quickNavHasNavigated &&
+        quickNavPanel.hidden &&
+        !navigationIsBusy() &&
         openChipId === null &&
         currentChip === "pc"
       ) {
@@ -7953,7 +8125,7 @@ HALT</code></pre>
 
     async function animateArchiveView(destination) {
       const origin = projectsSvg.getAttribute("viewBox").split(/[\s,]+/).map(Number);
-      if (reducedMotion.matches) {
+      if (quickNavigationActive || reducedMotion.matches) {
         projectsSvg.setAttribute("viewBox", destination.join(" "));
         return;
       }
@@ -7970,7 +8142,7 @@ HALT</code></pre>
     }
 
     async function archiveFade(element, from, to) {
-      if (reducedMotion.matches) { element.style.opacity = to; return; }
+      if (quickNavigationActive || reducedMotion.matches) { element.style.opacity = to; return; }
       const animation = element.animate([{opacity:from}, {opacity:to}], {duration:350, fill:"forwards"});
       await animation.finished;
       element.style.opacity = to;
@@ -8030,7 +8202,7 @@ HALT</code></pre>
     }
 
     async function pulseArchiveWires(reverse) {
-      if (mediaViewerPaused || !EFFECTS.navigationPulses || reducedMotion.matches) return;
+      if (quickNavigationActive || mediaViewerPaused || !EFFECTS.navigationPulses || reducedMotion.matches) return;
       // Reuse the main board's gold, copper and blue glowing signals.
       const signals = [...projectsSvg.querySelectorAll("#projects-wires path")].map(makePulse);
       await new Promise(resolve => {
@@ -8199,7 +8371,166 @@ HALT</code></pre>
 
     // Only SVG chip bodies receive halos; dynamic inner designs use the same helper.
     document.querySelectorAll('.circuit > g[role="button"]').forEach(addMacChipHalo);
-    // All navigation state is initialized before synchronizing the two links.
+    // QuickNav uses the existing chip open/close logic, but never travels a wire.
+    // These two durations control the entire blue/gold address-switch transition.
+    const QUICK_NAV_TIMING = { coverMs: 110, revealMs: 190 };
+    const quickNavLinks = [...quickNav.querySelectorAll("[data-quick-chip]")];
+    let quickNavCloseTimer = null;
+
+    function closeQuickNav(restoreFocus = false) {
+      clearTimeout(quickNavCloseTimer);
+      quickNavPanel.hidden = true;
+      quickNavTrigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus && !quickNav.hidden && !quickNavTrigger.disabled) {
+        quickNavTrigger.focus({ preventScroll: true });
+      }
+    }
+
+    function openQuickNav() {
+      clearTimeout(quickNavCloseTimer);
+      if (quickNav.hidden || quickNavTrigger.disabled || performanceDialog.open || imageViewer.open) return;
+      quickNavPanel.hidden = false;
+      quickNavTrigger.setAttribute("aria-expanded", "true");
+    }
+
+    function syncQuickNav() {
+      // A control outside a modal is inert, regardless of its z-index. Move this
+      // single menu (and transition cover) into the currently active circuit.
+      const host = projectsBoard.open ? projectsBoard : document.body;
+      if (quickNav.parentNode !== host) host.append(quickNav);
+      if (quickNavTransition.parentNode !== host) host.append(quickNavTransition);
+      quickNav.hidden = welcomeScreen.open || imageViewer.open || performanceDialog.open;
+      const disabled = navigationIsBusy() || introCursorBusy;
+      quickNav.querySelectorAll("button").forEach(button => {
+        button.disabled = disabled && button.id !== "quick-nav-dismiss";
+      });
+      // Keep an open menu open through navigation. Only a blocking dialog
+      // hides the utility; clicks inside the menu do not dismiss it.
+      if (quickNav.hidden) closeQuickNav();
+
+      for (const link of quickNavLinks) {
+        const destination = link.dataset.quickChip;
+        const collection = link.dataset.quickCollection || null;
+        const selected = destination === "overview"
+          ? openChipId === null && !projectsBoard.open
+          : projectsBoard.open
+            ? destination === activeCollectionId && collection === archiveSelection
+            : destination === openChipId && collection === null;
+        if (selected) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    // Clicking the trigger opens the menu; it never toggles it closed.
+    quickNavTrigger.addEventListener("click", openQuickNav);
+    quickNavTrigger.addEventListener("keydown", event => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      openQuickNav();
+      quickNavLinks[0].focus();
+    });
+    quickNav.querySelector("#quick-nav-dismiss").addEventListener("click", () => closeQuickNav(true));
+    quickNav.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") openQuickNav();
+    });
+    quickNav.addEventListener("pointerleave", event => {
+      // Touch has no hover exit; the X remains available to close the menu.
+      if (event.pointerType === "touch") return;
+      clearTimeout(quickNavCloseTimer);
+      quickNavCloseTimer = setTimeout(() => closeQuickNav(), 180);
+    });
+    for (const link of quickNavLinks) {
+      link.addEventListener("click", () => {
+        quickNavigate(link.dataset.quickChip, link.dataset.quickCollection || null,
+          link.querySelector("span").textContent);
+      });
+    }
+    performanceDialog.addEventListener("close", syncQuickNav);
+    imageViewer.addEventListener("close", syncQuickNav);
+
+    async function fadeQuickNavCover(from, to, duration) {
+      quickNavTransition.style.opacity = String(to);
+      if (reducedMotion.matches || isMinimalPerformance()) return;
+      let animation;
+      try {
+        animation = quickNavTransition.animate([{ opacity: from }, { opacity: to }],
+          { duration, easing: "ease-out" });
+        await animation.finished;
+      } catch (error) { /* The destination still opens if animation is unavailable. */ }
+      finally { animation?.cancel(); }
+    }
+
+    async function quickNavigate(destination, collectionId = null, label = "Main circuit") {
+      if (navigationIsBusy() || introCursorBusy || welcomeScreen.open ||
+          performanceDialog.open || imageViewer.open) return;
+      if (destination !== "overview" && !Object.hasOwn(chips, destination)) return;
+      if (collectionId && !Object.hasOwn(collectionBoards[destination]?.pages || {}, collectionId)) return;
+
+      quickNavHasNavigated = true; // Cancel any pending automatic About Me opening.
+      quickNavigationActive = true;
+      setContentNavigationBusy(true);
+      document.body.classList.add("quick-navigating");
+      quickNavTransition.querySelector("span").textContent = `Opening ${label}…`;
+      quickNavTransition.hidden = reducedMotion.matches || isMinimalPerformance();
+      stopPowerWave();
+      stopAmbientSignals();
+      clearDemoCharges();
+      hideChipTooltip();
+      finishGateDemoBuild();
+      try {
+        await fadeQuickNavCover(0, 1, QUICK_NAV_TIMING.coverMs);
+        // Close cleanup is synchronous here: a queued dialog "close" event must
+        // not dispose a new demo or stop its background after this fast switch.
+        disposeGateDemo();
+        stopChipBackground();
+        await returnToMainCircuit();
+        if (destination !== "overview") {
+          currentChip = destination;
+          showCurrentChip();
+          await openChip(destination);
+          if (collectionId) await openArchiveCollection(collectionId);
+        }
+        syncQuickNav();
+        await fadeQuickNavCover(1, 0, QUICK_NAV_TIMING.revealMs);
+        status.textContent = `${label} ready.`;
+      } catch (error) {
+        // Recover to a usable overview if opening an unexpected destination fails.
+        console.error("QuickNav could not open the section:", error);
+        if (chipPanel.open) chipPanel.close();
+        disposeGateDemo();
+        stopChipBackground();
+        restoreArchivePanel();
+        if (projectsBoard.open) projectsBoard.close();
+        archiveSelection = null;
+        openChipId = null;
+        document.body.classList.remove("in-projects", "main-chip-open");
+        Object.values(chips).forEach(chip => chip.classList.remove("content-open"));
+        svg.setAttribute("viewBox", overviewView.join(" "));
+        svg.style.opacity = "1";
+        closeChipButton.textContent = originalCloseLabel;
+        setArchiveNavigationBusy(false);
+        setMainChipTabStops(true);
+        status.textContent = "Unable to open that section. Choose another chip from Quick Navigate.";
+      } finally {
+        quickNavTransition.hidden = true;
+        quickNavigationActive = false;
+        document.body.classList.remove("quick-navigating");
+        setContentNavigationBusy(false);
+        // Recheck dimensions if the window rotated during the short reveal.
+        if (projectsBoard.open) resizeProjectsBoard();
+        else if (openChipId !== null) {
+          svg.setAttribute("viewBox", getChipView(openChipId).join(" "));
+          positionChipPanel(openChipId);
+        }
+        if (chipPanel.open) focusChipSection();
+        else if (projectsBoard.open) leaveProjectsButton.focus({ preventScroll: true });
+        else chips[currentChip].focus({ preventScroll: true });
+        updateScrollIndicator();
+        if (boardEffectsStarted) scheduleAmbientSignals();
+      }
+    }
+
+    // All navigation state is initialized before synchronizing the utilities.
     syncPerformanceTriggers();
   </script>
 </body>
