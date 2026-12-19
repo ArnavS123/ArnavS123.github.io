@@ -689,7 +689,8 @@ THE SOFTWARE.
     }
 
     .panel-content .cpu-demo,
-    .panel-content .video-expand {
+    .panel-content .video-expand,
+    .panel-content .pdf-expand {
       margin: 1.5em 0;
     }
 
@@ -788,9 +789,10 @@ THE SOFTWARE.
     }
     .chip-tooltip p { margin: 0; }
 
-    /* Matching full-width controls for the code disclosure and video viewer. */
+    /* Matching full-width controls for text, videos, and papers. */
     .cpu-demo summary,
-    .video-expand {
+    .video-expand,
+    .pdf-expand {
       display: flex;
       align-items: center;
       gap: 0.65em;
@@ -818,17 +820,39 @@ THE SOFTWARE.
       height: 1em;
     }
 
-    .cpu-demo[open] > summary .cpu-demo-icon { transform: rotate(90deg); }
+    .panel-content :is(.cpu-demo summary, .video-expand, .pdf-expand) > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
 
+    .cpu-demo[open] > summary,
     .cpu-demo summary:hover,
+    .pdf-expand:hover,
     .video-expand:hover { background: #ffffff0d; }
 
     .cpu-demo summary:focus-visible,
+    .pdf-expand:focus-visible,
     .video-expand:focus-visible,
     .cpu-demo pre:focus-visible {
       outline: 2px solid var(--panel-accent);
       outline-offset: 4px;
     }
+
+    .panel-content .pdf-expand {
+      margin-bottom: 0.65em;
+      text-decoration: none;
+    }
+    .cpu-demo summary::after { content: "TEXT"; }
+    .video-expand::after { content: "VIDEO"; }
+    .pdf-expand::after { content: "PDF"; }
+    .panel-content :is(.cpu-demo summary, .video-expand, .pdf-expand)::after {
+      margin-left: auto;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font: 0.75em var(--font-mono);
+      letter-spacing: 0.06em;
+    }
+    .panel-content .pdf-expand + p { margin-top: 0; }
 
     .cpu-demo pre {
       max-width: 100%;
@@ -1626,6 +1650,142 @@ THE SOFTWARE.
     #close-image:focus-visible {
       outline: 2px solid #94aa98;
       outline-offset: 3px;
+    }
+
+    /* The paper reader shares the media dialog, backdrop, and close button. */
+    #image-viewer.reading-pdf .image-viewer-toolbar { gap: 10px; padding-block: 9px; }
+    .viewer-heading { min-width: 0; }
+    #pdf-title {
+      display: block;
+      margin-top: 4px;
+      font: 500 15px/1.3 var(--font-body);
+      color: #e0e6dd;
+      letter-spacing: normal;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    #pdf-actions, #pdf-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font: 12px/1.3 var(--font-mono);
+      letter-spacing: normal;
+    }
+    #pdf-actions { margin-left: auto; }
+    #pdf-actions a, #pdf-controls button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid #526d5c;
+      border-radius: 5px;
+      background: #111713;
+      color: #d4d8cf;
+      text-decoration: none;
+      font: inherit;
+      cursor: var(--circuit-cursor-interactive, pointer);
+    }
+    #pdf-actions a:hover, #pdf-controls button:enabled:hover { background: #26392c; }
+    #pdf-controls button:disabled {
+      opacity: 0.42;
+      cursor: var(--circuit-cursor-unavailable, not-allowed);
+    }
+    :is(#pdf-actions, #pdf-controls) :focus-visible {
+      outline: 2px solid #94aa98;
+      outline-offset: 2px;
+    }
+    #pdf-reader {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      background: #0a100d;
+    }
+    #pdf-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overflow-anchor: none;
+      overscroll-behavior: contain;
+    }
+    #pdf-viewport:focus-visible { outline: 2px solid #94aa98; outline-offset: -2px; }
+    #pdf-viewport object { display: block; width: 100%; height: 100%; border: 0; }
+    .pdf-note a { color: #b8d7c2; text-underline-offset: 4px; }
+    .pdf-note {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: #c4d5bd;
+      font: 14px/1.6 var(--font-body);
+    }
+    .pdf-pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: max-content;
+      min-width: 100%;
+      padding: 12px;
+      gap: 14px;
+    }
+    .pdf-sheet { position: relative; overflow: hidden; background: white; color-scheme: light; }
+    .pdf-sheet canvas { display: block; width: 100%; height: 100%; }
+    /* PDF.js positions a selectable text layer over the printed page. */
+    body > canvas.hiddenCanvasElement { display: none; }
+    .pdf-text {
+      --scale-round-x: 1px;
+      --scale-round-y: 1px;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      line-height: 1;
+      text-align: initial;
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+      forced-color-adjust: none;
+      color: transparent;
+    }
+    .pdf-text span, .pdf-text br {
+      position: absolute;
+      white-space: pre;
+      cursor: var(--circuit-cursor-text, text);
+      transform-origin: 0 0;
+      font-size: calc(var(--font-height) * var(--total-scale-factor) * var(--min-font-size, 1));
+      transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size, 1)));
+    }
+    .pdf-text ::selection { background: #70abc866; color: transparent; }
+    #pdf-controls {
+      justify-content: center;
+      padding: 7px;
+      border-top: 1px solid #344b3c;
+      background: #17221b;
+      font-variant-numeric: tabular-nums;
+    }
+    #pdf-page-count { min-width: 7em; text-align: center; }
+    #pdf-controls #pdf-zoom-out { margin-left: 14px; }
+    #pdf-controls #pdf-zoom-reset { min-width: 5em; }
+    #pdf-controls button:not(#pdf-zoom-reset) { font-size: 20px; }
+    @media (max-width: 620px), (max-height: 500px) {
+      #image-viewer.reading-pdf .image-viewer-toolbar { padding: 5px 8px; gap: 6px; }
+      #pdf-actions a span, #pdf-title { display: none; }
+      #pdf-controls { padding: 5px 2px; gap: 4px; }
+      #pdf-page-count { min-width: 0; padding-inline: 3px; }
+      #pdf-controls #pdf-zoom-out { margin-left: 4px; }
+      #pdf-controls #pdf-zoom-reset { min-width: 46px; }
+      #pdf-controls button { padding-inline: 3px; }
+    }
+    @media (max-width: 370px) {
+      #pdf-controls { gap: 2px; }
+      #pdf-controls button { min-width: 36px; }
+      #pdf-controls #pdf-zoom-out { margin-left: 0; }
+      #image-viewer.reading-pdf #close-image { padding: 6px; }
     }
 
     #image-viewer figure {
@@ -3428,10 +3588,38 @@ THE SOFTWARE.
   </dialog>
   <dialog id="image-viewer" aria-label="Enlarged project image">
     <div class="image-viewer-toolbar">
-      <span id="viewer-kind">IMAGE VIEWER</span>
+      <div class="viewer-heading">
+        <span id="viewer-kind">IMAGE VIEWER</span>
+        <span id="pdf-title" hidden></span>
+      </div>
+      <div id="pdf-actions" hidden>
+        <a id="pdf-open" target="_blank" rel="noopener noreferrer" aria-label="Open PDF in a new tab" title="Open PDF in a new tab">
+          <span>Open PDF</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M13 4h7v7m0-7L9 15m1-9H4v14h14v-6" />
+          </svg>
+        </a>
+        <a id="pdf-download" download aria-label="Download PDF" title="Download PDF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+          </svg>
+        </a>
+      </div>
       <button id="close-image" type="button" autofocus>
         Close ✕
       </button>
+    </div>
+
+    <div id="pdf-reader" hidden>
+      <div id="pdf-viewport" tabindex="0" role="region" aria-label="Paper"></div>
+      <div id="pdf-controls" role="group" aria-label="PDF controls" hidden>
+        <button id="pdf-prev" type="button" aria-label="Previous page">‹</button>
+        <span id="pdf-page-count" role="status" aria-atomic="true"></span>
+        <button id="pdf-next" type="button" aria-label="Next page">›</button>
+        <button id="pdf-zoom-out" type="button" aria-label="Zoom out">−</button>
+        <button id="pdf-zoom-reset" type="button" title="Reset zoom" aria-label="Reset zoom">100%</button>
+        <button id="pdf-zoom-in" type="button" aria-label="Zoom in">+</button>
+      </div>
     </div>
 
     <figure>
@@ -4006,6 +4194,19 @@ THE SOFTWARE.
       if (document.hidden) finishGateDemoBuild();
     });
 
+    // Shared icons use the current chip's accent color and scale with its text.
+    const textRowIcon = `
+      <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5.5H21 M3 12H21 M3 18.5H16" />
+      </svg>`;
+    const videoRowIcon = `
+      <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="18" rx="2" />
+        <path d="M6.5 3V21 M17.5 3V21 M6.5 12H17.5 M2 9H6.5 M2 15H6.5 M17.5 9H22 M17.5 15H22" />
+      </svg>`;
+
     // Edit the content for each chip here.
     // Internal eyebrows automatically match the external chip alias and name.
     // These strings contain HTML written by you, not visitor input.
@@ -4155,13 +4356,14 @@ THE SOFTWARE.
             After graduating from Purdue, I took on this independent project to
             understand how a complete computing system fits together. I wanted
             to explore how early computer engineers connected hardware with
-            software, so I built both the processor and the software-based tools
-            needed to program it. These software-based tools include an assembler,
-            a compiler, and a compiler optimizer which sits directly atop the compiler.
+            software, so I built the processor and the tools to program it.
+            Those tools include an assembler, a compiler, and a separate optimizer
+            that simplifies NACAIS code before compilation.
           </p>
 
           <p>
-            Here’s how the overall 4-stage program execution structure looks:
+            When I write a program in NACAIS, it goes through all four stages
+            below. When I write it directly in assembly, I start at step 3.
           </p>
 
           <ol>
@@ -4292,79 +4494,13 @@ THE SOFTWARE.
             control-flow instructions, then encoding the program into machine code.
           </p>
 
-          <h2>NACAIS</h2>
+          <h2>Running Fibonacci on my 8-bit CPU</h2>
           <p>
-            NACAIS stands for <em>Not As Cool As It Sounds</em>. It is a lightweight,
-            Python-based compiler that also uses regexes to translate my custom
-            high-level NACAIS language into assembly code for the assembler to encode
-            into machine code.
-          </p>
-          <p>
-            NACAIS has the following capabilities:
-          </p>
-          <ul>
-            <li>Handles variables and arithmetic expressions</li>
-            <li>Supports <code>if</code>, <code>elif</code>, and <code>else</code> statements</li>
-            <li>Supports <code>for</code> and <code>while</code> loops</li>
-            <li>Tracks what variable each register holds while generating assembly</li>
-          </ul>
-          <p>
-            Register-variable tracking was a key challenge. When translating a
-            comparison into a branch instruction such as <code>BLT</code>
-            (branch if less than), the compiler needs to know which registers
-            contain the two operands being compared. The compiler not only needs
-            to generate the correct instruction but also keep that variable-to-register
-            mapping consistent.
-          </p>
-
-          <h2>NACAIS optimizer</h2>
-          <p>
-            The only thing left to do after building a CPU, assembler, and
-            compiler was to build an optimizer for said compiler. The difficulty
-            in creating an optimizer lies in identifying unnecessary operations
-            and eliminating them without altering the intended behavior of a
-            program. This becomes particularly challenging when dealing with
-            conditional statements, loops, and values (such as user inputs) that
-            are only known at runtime.
-          </p>
-
-          <p>
-            To address this, I developed a basic optimizer for NACAIS that
-            analyzes and simplifies the source code before compilation.
-            Some of the optimizations include:
-          </p>
-
-          <ul>
-            <li>
-              <strong>Redundant conditional elimination:</strong>
-              identifies repeated conditions within if/elif chains and attempts
-              to eliminate redundant branches that would otherwise generate
-              unnecessary instructions
-            </li>
-            <li>
-              <strong>Compile-time conditional evaluation:</strong>
-              evaluates conditional expressions whose outcomes can be
-              determined before execution, eliminating unnecessary branches
-              and their associated instructions
-            </li>
-            <li>
-              <strong>Unreachable code elimination:</strong>
-              removes instructions appearing after a <code>stop</code> statement,
-              as these instructions would never be executed
-            </li>
-            <li>
-              <strong>Runtime-dependent condition handling:</strong>
-              distinguishes conditions involving user input from those that
-              can be evaluated at compile time, preserving conditional
-              statements whose outcomes depend on runtime values
-            </li>
-          </ul>
-
-          <h2>Putting it all together: Fibonacci sequence</h2>
-          <p>
-            I tested the CPU with a Fibonacci program that exercises arithmetic,
-            branching, a backward jump, and memory access. Its stopping value is
-            233, the largest Fibonacci number that fits in an unsigned 8-bit value.
+            I wrote this Fibonacci program directly in assembly and used my
+            two-pass assembler to turn it into machine code. The program tests
+            arithmetic, branching, a backward jump, and RAM access on my CPU.
+            I stopped at 233 because the next Fibonacci number, 377, won’t fit
+            in an unsigned 8-bit register.
           </p>
           <ol>
             <li>Calculate <code>15 × 15 + 8 = 233</code> and store it in <code>x2</code></li>
@@ -4379,9 +4515,7 @@ THE SOFTWARE.
 
           <details class="cpu-demo">
             <summary>
-              <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4v16l14-8z" />
-              </svg>
+              ${textRowIcon}
               <span>View the Fibonacci assembly instructions</span>
             </summary>
             <pre tabindex="0" aria-label="Fibonacci assembly program"><code>ADDI x3, x7, 15
@@ -4409,11 +4543,90 @@ HALT</code></pre>
                   data-video-src="videos/cpu_fib.mp4"
                   data-video-caption="The Fibonacci program running on my custom 8-bit CPU"
                   aria-haspopup="dialog" aria-controls="image-viewer">
-            <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7 4v16l14-8z" />
-            </svg>
+            ${videoRowIcon}
             <span>Watch the Fibonacci program execute</span>
           </button>
+
+          <h2>NACAIS</h2>
+          <p>
+            NACAIS stands for <em>Not As Cool As It Sounds</em>. It is a lightweight,
+            Python-based compiler that also uses regexes to translate my custom
+            high-level NACAIS language into assembly code for the assembler to encode
+            into machine code.
+          </p>
+          <p>
+            NACAIS has the following capabilities:
+          </p>
+          <ul>
+            <li>Handles variables and arithmetic expressions</li>
+            <li>Supports conditional (<code>if</code>, <code>elif</code>, and <code>else</code>) statements</li>
+            <li>Supports fixed-count and condition-based loops</li>
+            <li>Tracks what variable each register holds while generating assembly</li>
+            <li>Prevents assembly generation of statements after <code>stop</code> command</li>
+          </ul>
+          <p>
+            Register-variable tracking was a key challenge. When translating a
+            comparison into a branch instruction such as <code>BLT</code>
+            (branch if less than), the compiler needs to know which registers
+            contain the two operands being compared. The compiler not only needs
+            to generate the correct instruction but also keep that variable-to-register
+            mapping consistent.
+          </p>
+
+          <h2>NACAIS optimizer</h2>
+          <p>
+            My score calculator originally compiled to 22 assembly instructions.
+            With my optimizer enabled, it compiled to just 4 and produced the
+            same output. I built the optimizer as a separate tool that takes
+            a NACAIS program and returns a simpler one for my existing compiler.
+          </p>
+          <p>I tested three optimization levels.</p>
+          <ul>
+            <li>
+              <strong>OPT-0</strong> gives me a baseline by stripping only
+              comments and blank lines.
+            </li>
+            <li>
+              <strong>OPT-1</strong> removes duplicate tests within an
+              <code>if</code>/<code>elif</code> chain and eliminates branches
+              that can never run. By tracking how user input flows through
+              the program, it can tell which conditions need to be evaluated
+              at runtime.
+            </li>
+            <li>
+              <strong>OPT-2</strong> runs OPT-1, then converts the program to
+              static single assignment (SSA) form. Each assignment gets its own
+              version of a variable, so I can trace each use back to a single
+              definition.
+            </li>
+          </ul>
+          <p>
+            In SSA form, I use constant propagation and folding to simplify
+            expressions. If <code>a</code> is 2 and <code>b</code> is 3, the
+            optimizer turns <code>var c = a + b</code> into <code>var c = 5</code>.
+            Common subexpression elimination reuses the results of repeated
+            calculations, and dead code elimination removes unused assignments.
+            The optimizer then restores the original variable names before
+            compilation. For now, it skips programs that contain loops.
+          </p>
+          <p>
+            Across six test programs, the compiler generated 67 assembly
+            instructions at OPT-0, 45 at OPT-1, and 31 at OPT-2, excluding
+            labels. That’s <strong>53.7% fewer instructions</strong> at OPT-2
+            than at OPT-0, with identical program output at all three levels.
+          </p>
+          <a class="pdf-expand" href="pdfs/NACAIS_Optimizer_Paper.pdf"
+             data-pdf-title="An Optimizer for the NACAIS Compiler"
+             aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
+            <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6" />
+            </svg>
+            <span>Read the NACAIS optimizer paper</span>
+          </a>
+          <p>
+            <a href="https://github.com/ArnavS123/NACAIS-Toolchain" target="_blank" rel="noopener noreferrer">View the NACAIS toolchain and test cases on GitHub</a>
+          </p>
 
           <h2>What I learned</h2>
           <p>
@@ -6151,15 +6364,243 @@ HALT</code></pre>
       }
     }
 
+    // Load the PDF engine and the selected paper only after a reader opens it.
+    const pdfBuild = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/";
+    const pdfReader = document.querySelector("#pdf-reader");
+    const pdfViewport = document.querySelector("#pdf-viewport");
+    const pdfControls = document.querySelector("#pdf-controls");
+    const pdfActions = document.querySelector("#pdf-actions");
+    const pdfTitle = document.querySelector("#pdf-title");
+    const pdfOpen = document.querySelector("#pdf-open");
+    const pdfDownload = document.querySelector("#pdf-download");
+    const pdfPrev = document.querySelector("#pdf-prev");
+    const pdfNext = document.querySelector("#pdf-next");
+    const pdfCount = document.querySelector("#pdf-page-count");
+    const pdfZoomIn = document.querySelector("#pdf-zoom-in");
+    const pdfZoomOut = document.querySelector("#pdf-zoom-out");
+    const pdfZoomReset = document.querySelector("#pdf-zoom-reset");
+    const mediaFigure = imageViewer.querySelector("figure");
+    let paperSession = null;
+
+    function closePaper() {
+      if (!paperSession) return;
+      paperSession.abort();
+      paperSession = null;
+      pdfViewport.replaceChildren();
+      pdfOpen.removeAttribute("href");
+      pdfDownload.removeAttribute("href");
+      pdfReader.hidden = pdfActions.hidden = pdfTitle.hidden = pdfControls.hidden = true;
+      mediaFigure.hidden = false;
+      imageViewer.classList.remove("reading-pdf");
+    }
+
+    async function readPaper(url, title) {
+      const session = new AbortController();
+      paperSession = session;
+      const { signal } = session;
+      const sheets = [];
+      let loading, resize, current = 0, zoom = 1, width = 0, height = 0;
+      pdfViewport.setAttribute("aria-label", title);
+      const note = document.createElement("div");
+      note.className = "pdf-note";
+      note.setAttribute("role", "status");
+      note.textContent = "Loading paper…";
+      pdfViewport.replaceChildren(note);
+      pdfViewport.scrollTo(0, 0);
+
+      // Local files and browsers blocking the library can use the built-in reader.
+      function nativePreview() {
+        if (signal.aborted) return;
+        session.abort();
+        pdfControls.hidden = true;
+        note.textContent = "";
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open the PDF in a new tab";
+        note.append(link);
+        if (navigator.pdfViewerEnabled === false) {
+          pdfViewport.replaceChildren(note);
+          return;
+        }
+        const preview = document.createElement("object");
+        preview.type = "application/pdf";
+        preview.setAttribute("aria-label", title);
+        preview.data = url;
+        preview.append(note);
+        pdfViewport.replaceChildren(preview);
+      }
+
+      function clearSheet(sheet) {
+        sheet.render?.cancel();
+        sheet.text?.cancel();
+        sheet.render = sheet.text = null;
+        sheet.element.replaceChildren();
+      }
+
+      const timeout = setTimeout(nativePreview, 15000);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timeout);
+        resize?.disconnect();
+        sheets.forEach(clearSheet);
+        loading?.destroy().catch(() => {});
+      }, { once: true });
+
+      if (location.protocol === "file:") return nativePreview();
+      try {
+        const pdfjs = await import(pdfBuild + "pdf.min.mjs");
+        if (signal.aborted) return;
+        signal.addEventListener("abort", () => pdfjs.TextLayer.cleanup(), { once: true });
+        pdfjs.GlobalWorkerOptions.workerSrc = pdfBuild + "pdf.worker.min.mjs";
+        loading = pdfjs.getDocument({ url });
+        const paper = await loading.promise;
+        if (signal.aborted) return;
+        const pages = await Promise.all(Array.from({ length: paper.numPages }, (_, i) => paper.getPage(i + 1)));
+        if (signal.aborted) return;
+
+        const stack = document.createElement("div");
+        stack.className = "pdf-pages";
+        for (const page of pages) {
+          const element = document.createElement("div");
+          element.className = "pdf-sheet";
+          element.setAttribute("role", "group");
+          element.setAttribute("aria-label", "Page " + page.pageNumber);
+          stack.append(element);
+          sheets.push({ page, element, size: page.getViewport({ scale: 1 }) });
+        }
+        pdfViewport.replaceChildren(stack);
+        pdfControls.hidden = false;
+
+        // Keep nearby pages sharp without allocating a full-resolution canvas for every page.
+        async function paint(sheet) {
+          const { page, element, view } = sheet;
+          const canvas = document.createElement("canvas");
+          canvas.setAttribute("aria-hidden", "true");
+          const density = Math.min(Math.max(window.devicePixelRatio || 1, 1.5),
+            Math.sqrt(5000000 / (view.width * view.height)));
+          canvas.width = Math.ceil(view.width * density);
+          canvas.height = Math.ceil(view.height * density);
+          element.append(canvas);
+          const task = sheet.render = page.render({
+            canvasContext: canvas.getContext("2d"), viewport: view,
+            transform: [density, 0, 0, density, 0, 0]
+          });
+          await task.promise;
+          if (signal.aborted || sheet.render !== task) return;
+          clearTimeout(timeout);
+          sheet.render = null;
+          const layer = document.createElement("div");
+          layer.className = "pdf-text";
+          layer.style.setProperty("--total-scale-factor", view.scale);
+          element.append(layer);
+          sheet.text = new pdfjs.TextLayer({
+            container: layer, viewport: view, textContentSource: page.streamTextContent()
+          });
+          await sheet.text.render().catch(() => layer.remove());
+        }
+
+        function updatePages() {
+          const top = pdfViewport.scrollTop;
+          const bottom = top + pdfViewport.clientHeight;
+          const marker = top + Math.min(pdfViewport.clientHeight / 2, sheets[0].view.height / 2);
+          current = 0;
+          sheets.forEach((sheet, index) => {
+            const y = sheet.element.offsetTop;
+            if (y <= marker) current = index;
+            const nearby = y < bottom + 180 && y + sheet.view.height > top - 180;
+            if (nearby && !sheet.element.firstChild) {
+              paint(sheet).catch(error => {
+                if (error.name !== "RenderingCancelledException") nativePreview();
+              });
+            } else if (!nearby && sheet.element.firstChild) {
+              clearSheet(sheet);
+            }
+          });
+          const count = (current + 1) + " / " + sheets.length;
+          if (pdfCount.textContent !== count) pdfCount.textContent = count;
+          pdfPrev.disabled = current === 0;
+          pdfNext.disabled = current === sheets.length - 1;
+        }
+
+        function layout(nextZoom = zoom) {
+          const available = Math.min(1020, Math.max(1, pdfViewport.clientWidth - 24));
+          if (signal.aborted || (width === available && zoom === nextZoom && height === pdfViewport.clientHeight)) return;
+          // Keep the same line near the top even when zoom changes the last page's padding.
+          const anchor = sheets[current];
+          const position = anchor.view
+            ? (pdfViewport.scrollTop - anchor.element.offsetTop + 12) / anchor.view.height
+            : 0;
+          const center = (pdfViewport.scrollLeft + pdfViewport.clientWidth / 2) / Math.max(1, pdfViewport.scrollWidth);
+          width = available;
+          height = pdfViewport.clientHeight;
+          zoom = nextZoom;
+          for (const sheet of sheets) {
+            clearSheet(sheet);
+            sheet.view = sheet.page.getViewport({ scale: width * zoom / sheet.size.width });
+            sheet.element.style.width = sheet.view.width + "px";
+            sheet.element.style.height = sheet.view.height + "px";
+          }
+          // Allow the last page to reach the top even when it fits on a phone.
+          stack.style.paddingBottom = Math.max(12, height - sheets.at(-1).view.height - 12) + "px";
+          pdfViewport.scrollTop = anchor.element.offsetTop - 12 + position * anchor.view.height;
+          pdfViewport.scrollLeft = center * pdfViewport.scrollWidth - pdfViewport.clientWidth / 2;
+          pdfZoomReset.textContent = Math.round(zoom * 100) + "%";
+          pdfZoomOut.disabled = zoom <= 0.5;
+          pdfZoomIn.disabled = zoom >= 3;
+          updatePages();
+        }
+
+        function goTo(index) {
+          if (!sheets[index]) return;
+          pdfViewport.scrollTo(0, sheets[index].element.offsetTop - 12);
+          updatePages();
+        }
+        pdfPrev.addEventListener("click", () => goTo(current - 1), { signal });
+        pdfNext.addEventListener("click", () => goTo(current + 1), { signal });
+        pdfZoomIn.addEventListener("click", () => layout(zoom + 0.25), { signal });
+        pdfZoomOut.addEventListener("click", () => layout(zoom - 0.25), { signal });
+        pdfZoomReset.addEventListener("click", () => layout(1), { signal });
+        pdfViewport.addEventListener("scroll", updatePages, { passive: true, signal });
+        imageViewer.addEventListener("keydown", event => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (pdfViewport.scrollWidth > pdfViewport.clientWidth) return;
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          goTo(current + (event.key === "ArrowRight" ? 1 : -1));
+        }, { signal });
+        layout();
+        resize = new ResizeObserver(() => layout());
+        resize.observe(pdfViewport);
+      } catch (error) {
+        if (signal.aborted) return;
+        if (error.status === 404 || error.name === "MissingPDFException") {
+          session.abort();
+          note.textContent = "This paper is currently unavailable. Please check back later.";
+          pdfViewport.replaceChildren(note);
+          pdfControls.hidden = true;
+        } else {
+          nativePreview();
+        }
+      }
+    }
+
     panelContent.addEventListener("click", event => {
-      const button = event.target.closest(".image-expand, [data-image-src], [data-video-src]");
+      const button = event.target.closest(".image-expand, [data-image-src], [data-video-src], .pdf-expand");
+
+      // Retain standard link behavior for users requesting a new tab or a download.
+      const isPdf = Boolean(button?.dataset.pdfTitle);
+      if (isPdf) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+      }
 
       if (!button || imageViewer.open || navigationIsBusy()) return;
 
       const image = button.querySelector("img");
       const isVideo = Boolean(button.dataset.videoSrc);
       // Text buttons can open an image without downloading a hidden thumbnail.
-      const source = button.dataset.videoSrc || button.dataset.imageSrc ||
+      const source = isPdf ? button.href : button.dataset.videoSrc || button.dataset.imageSrc ||
         image?.dataset.full || image?.currentSrc || image?.src;
       if (!source) return;
 
@@ -6170,6 +6611,19 @@ HALT</code></pre>
 
       viewerError.hidden = true;
       viewerError.textContent = "";
+      if (isPdf) {
+        viewerKind.textContent = "PDF READER";
+        pdfTitle.textContent = button.dataset.pdfTitle;
+        pdfOpen.href = pdfDownload.href = source;
+        mediaFigure.hidden = true;
+        pdfActions.hidden = pdfTitle.hidden = pdfReader.hidden = false;
+        imageViewer.classList.add("reading-pdf");
+        imageViewer.setAttribute("aria-label", "PDF reader - " + pdfTitle.textContent);
+        imageViewer.showModal();
+        setMediaViewerPaused(true);
+        readPaper(source, pdfTitle.textContent);
+        return;
+      }
       videoRequestId += 1;
       videoScrubbing = false;
       enlargedImage.hidden = isVideo;
@@ -6251,6 +6705,7 @@ HALT</code></pre>
 
     // Restore focus and the write-up's scroll position.
     imageViewer.addEventListener("close", () => {
+      closePaper();
       videoRequestId += 1;
       videoScrubbing = false;
       // Stop playback and release the video resource, including on backdrop close.
@@ -7303,9 +7758,7 @@ HALT</code></pre>
                       data-video-src="videos/ringcounter.mp4"
                       data-video-caption="4-bit Ring Counter demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 4-bit Ring Counter demo</span>
               </button>
             </section>
@@ -7336,9 +7789,7 @@ HALT</code></pre>
                       data-video-src="videos/asynccounter-slow.mp4"
                       data-video-caption="8-bit Asynchronous Counter - slow clock"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 8-bit Asynchronous Counter demo: slow clock</span>
               </button>
 
@@ -7346,9 +7797,7 @@ HALT</code></pre>
                       data-video-src="videos/asynccounter-fast.mp4"
                       data-video-caption="8-bit Asynchronous Counter - fast clock"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 8-bit Asynchronous Counter demo: fast clock</span>
               </button>
             </section>
@@ -7382,9 +7831,7 @@ HALT</code></pre>
                       data-video-src="videos/synccounter.mp4"
                       data-video-caption="4-bit Synchronous Counter demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 4-bit Synchronous Counter demo</span>
               </button>
             </section>
@@ -7453,9 +7900,7 @@ HALT</code></pre>
                       data-video-src="videos/fiblfsr.mp4"
                       data-video-caption="8-bit Fibonacci LFSR demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 8-bit Fibonacci LFSR demo</span>
               </button>
             </section>
@@ -7492,9 +7937,7 @@ HALT</code></pre>
                       data-video-src="videos/flexcounter.mp4"
                       data-video-caption="Flex Counter demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the Flex Counter demo</span>
               </button>
             </section>
@@ -7529,9 +7972,7 @@ HALT</code></pre>
                       data-video-src="videos/traffic.mp4"
                       data-video-caption="Traffic Light Controller demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the Traffic Light Controller demo</span>
               </button>
             </section>
@@ -7588,9 +8029,7 @@ HALT</code></pre>
                       data-video-src="videos/hamming.mp4"
                       data-video-caption="7-4 Hamming Decoder demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the 7-4 Hamming Decoder demo</span>
               </button>
             </section>
@@ -7618,9 +8057,7 @@ HALT</code></pre>
                       data-video-src="videos/militaryclock.mp4"
                       data-video-caption="Military Clock demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the Military Clock demo</span>
               </button>
             </section>
@@ -7664,9 +8101,7 @@ HALT</code></pre>
                       data-video-src="videos/fifo.mp4"
                       data-video-caption="FIFO demonstration"
                       aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the FIFO demo</span>
               </button>
             </section>
@@ -7714,9 +8149,7 @@ HALT</code></pre>
                   data-video-src="videos/cpu_fib.mp4"
                   data-video-caption="8-bit CPU demonstration"
                   aria-haspopup="dialog" aria-controls="image-viewer">
-                <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4v16l14-8z" />
-                </svg>
+                ${videoRowIcon}
                 <span>Watch the Custom 8-bit CPU demo</span>
               </button>
             </section>
@@ -7923,9 +8356,7 @@ HALT</code></pre>
                     data-video-src="videos/seed.mp4"
                     data-video-caption="Autonomous seed distributor - demo 1"
                     aria-haspopup="dialog" aria-controls="image-viewer">
-              <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4v16l14-8z" />
-              </svg>
+              ${videoRowIcon}
               <span>Watch the seed distributor demo: moving around</span>
             </button>
 
@@ -7933,9 +8364,7 @@ HALT</code></pre>
                     data-video-src="videos/seed2.mp4"
                     data-video-caption="Autonomous seed distributor - demo 2"
                     aria-haspopup="dialog" aria-controls="image-viewer">
-              <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4v16l14-8z" />
-              </svg>
+              ${videoRowIcon}
               <span>Watch the seed distributor demo: shooting seeds</span>
             </button>
           </section>
@@ -7960,39 +8389,62 @@ HALT</code></pre>
                     data-video-src="videos/drum.mp4"
                     data-video-caption="Audio synthesizer drum machine demonstration"
                     aria-haspopup="dialog" aria-controls="image-viewer">
-              <svg class="cpu-demo-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4v16l14-8z" />
-              </svg>
+              ${videoRowIcon}
               <span>Watch the drum machine demo</span>
             </button>
           </section>
 
           <section class="portfolio-entry">
-            <h2>Virtual Memory Simulator</h2>
+            <h2>Virtual Memory Simulator (VMemSim)</h2>
             <p class="entry-meta">August - December 2026 · Python</p>
             <p>
-              This simulator models the relationship between virtual pages and
-              physical frames. It makes address translation, page faults, and
-              the movement of pages into physical memory easier to observe.
+              I built VMemSim in Python to simulate a 256-byte virtual address
+              space split into 16 pages. In my experiments, RAM had room for
+              only four pages. Accessing a page that wasn’t in RAM triggered
+              a page fault. If all four frames were full, which page should
+              the operating system evict?
             </p>
             <p>
-              I built Python versions with and without a translation lookaside
-              buffer (TLB), which caches page-to-frame translations. I ran
-              read/write traces to compare FIFO (first in, first out) and LRU
-              (least recently used) page replacement, with configurable physical
-              frame counts and TLB capacity.
+              I compared first-in, first-out (FIFO) and least recently used
+              (LRU) page replacement with my own variation, <strong>Dirty LRU
+              (DLRU)</strong>. Evicting a modified (dirty) page requires a
+              write to disk. To avoid that cost, DLRU evicts the least recently
+              used clean page and falls back to LRU when every page is dirty.
             </p>
             <p>
-              For each run, I tracked memory accesses, page faults, evictions,
-              dirty-page writebacks, total cycles, and average cycles per access.
-              The TLB version also records hits, misses, and hit rate.
+              I tested each policy on three read/write workloads, with and
+              without a two-entry translation lookaside buffer (TLB) that caches
+              page-to-frame mappings. Across 18 runs, I tracked TLB hits and
+              misses, page faults, evictions, and dirty write-backs. I added
+              the cost of each TLB lookup, page table lookup, RAM access, and
+              disk transfer to a simulated cycle counter instead of calling
+              <code>delay()</code> or <code>sleep()</code>.
             </p>
             <p>
-              I modeled latency by incrementing a simulated cycle counter for
-              TLB and page-table lookups, RAM accesses, and disk transfers,
-              instead of using <code>delay()</code> or <code>sleep()</code>.
-              This kept the experiments fast while making the modeled cost of
-              each access visible.
+              The workload that repeatedly accessed the same few pages produced
+              32 TLB hits in 56 accesses. That cut the average cost of address
+              translation from 100 to 43.86 cycles per access, a
+              <strong>56.14% reduction</strong>. The other two workloads had
+              no TLB hits.
+            </p>
+            <p>
+              On the low-locality workload, DLRU reduced dirty write-backs
+              from 8 to 5 and page faults from 56 to 52 compared with LRU.
+              On a workload I designed to favor LRU, DLRU saved one disk
+              write but caused a page fault on all 24 accesses. LRU had
+              just 5 page faults.
+            </p>
+            <a class="pdf-expand" href="pdfs/EECS%20251%20-%20Advanced%20OS_%20Project%20Report%20-%20Arnav%20Srivastava.pdf"
+               data-pdf-title="VMemSim: Impact of TLBs and Page Replacement"
+               aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
+              <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6" />
+              </svg>
+              <span>Read the VMemSim paper</span>
+            </a>
+            <p>
+              <a href="https://github.com/ArnavS123/VMemSim" target="_blank" rel="noopener noreferrer">View VMemSim on GitHub</a>
             </p>
           </section>
         `
