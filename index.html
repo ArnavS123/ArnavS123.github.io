@@ -866,6 +866,42 @@ THE SOFTWARE.
       white-space: pre;
     }
 
+    .assembly-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45em;
+      margin-top: 0.85em;
+    }
+
+    .assembly-tabs button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.6em 0.15em;
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      background: #0000001a;
+      color: var(--panel-accent);
+      font: 600 0.85em/1.3 var(--font-mono);
+      text-align: center;
+      text-align-last: center;
+      cursor: var(--circuit-cursor-interactive, pointer);
+    }
+
+    .assembly-tabs button:hover { background: #ffffff0d; }
+    .assembly-tabs button[aria-selected="true"] {
+      border-color: var(--panel-accent);
+      background: #ffffff14;
+      color: #f3edf8;
+      box-shadow: inset 0 -2px var(--panel-accent);
+    }
+    .assembly-tabs button:focus-visible {
+      outline: 2px solid var(--panel-accent);
+      outline-offset: 3px;
+    }
+
+    .assembly-demo pre { margin-top: 0.65em; }
+    .assembly-demo pre[hidden] { display: none; }
+
     .isa-demo {
       margin: 1.5em 0;
       padding: 1em;
@@ -3611,7 +3647,7 @@ THE SOFTWARE.
     </div>
 
     <div id="pdf-reader" hidden>
-      <div id="pdf-viewport" tabindex="0" role="region" aria-label="Paper"></div>
+      <div id="pdf-viewport" tabindex="0" role="region" aria-label="PDF document"></div>
       <div id="pdf-controls" role="group" aria-label="PDF controls" hidden>
         <button id="pdf-prev" type="button" aria-label="Previous page">‹</button>
         <span id="pdf-page-count" role="status" aria-atomic="true"></span>
@@ -4242,6 +4278,16 @@ THE SOFTWARE.
             I also share the experiences that have shaped who I am.
           </p>
 
+          <a class="pdf-expand" href="pdfs/Arnav_Resume.pdf"
+             data-pdf-title="Arnav Srivastava - Resume"
+             aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
+            <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6" />
+            </svg>
+            <span>View my resume</span>
+          </a>
+
           ${logicGateDemoMarkup()}
 
           <h2>My concentrations</h2>
@@ -4392,15 +4438,15 @@ THE SOFTWARE.
             <li><strong>Instruction format:</strong> custom 16-bit ISA</li>
             <li><strong>Data memory:</strong> 256 bytes of RAM</li>
             <li><strong>Instruction memory:</strong> 512 bytes of ROM</li>
-            <li><strong>Register file:</strong> 8 registers total: 7 write, 1 read</li>
+            <li><strong>Register file:</strong> 8 registers total: 7 write &amp; 1 read</li>
             <li>
               <strong>Read / Zero register:</strong> <code>x7</code>
               (<button type="button" class="chip-fact-trigger"
                        data-chip-tooltip aria-controls="x7-fact-tooltip"
                        aria-describedby="x7-fact-tooltip" aria-expanded="false">fun fact</button>)
             </li>
-            # TODO: ALU, what operations do I support (just put symbols like +, -, x, >>, <<, etc...)
-            # TODO: Branch stuff, what branch types do I support (==, !=, >, <=, etc...);
+            <li><strong>ALU operations:</strong> <code>+, -, ×, &amp;, |, ^, &lt;&lt;, &gt;&gt;</code></li>
+            <li><strong>Branch conditions:</strong> <code>==, !=, &gt;, &lt;, &gt;=, &lt;=</code></li>
           </ul>
 
           <h2>Designing the Instruction Set Architecture</h2>
@@ -4551,7 +4597,7 @@ HALT</code></pre>
             <span>Watch the Fibonacci program execute</span>
           </button>
 
-          <h2>NACAIS</h2>
+          <h2>NACAIS Compiler</h2>
           <p>
             NACAIS stands for <em>Not As Cool As It Sounds</em>. It is a lightweight,
             Python-based compiler that also uses regexes to translate my custom
@@ -4579,46 +4625,154 @@ HALT</code></pre>
 
           <h2>NACAIS optimizer</h2>
           <p>
-            My score calculator originally compiled to 22 assembly instructions.
-            With my optimizer enabled, it compiled to just 4 and produced the
-            same output. I built the optimizer as a separate tool that takes
-            a NACAIS program and returns a simpler one for my existing compiler.
+            My CPU’s 512-byte ROM can hold just 256 16-bit instructions, so
+            reducing the instruction count of a program is crucial for fitting
+            larger programs in instruction memory. To address this, I built an
+            optimizer that simplifies NACAIS source code before compilation. It
+            removes unreachable code and calculations that don’t affect the output.
           </p>
-          <p>I tested three optimization levels.</p>
+          <p>I tested three optimization levels:</p>
           <ul>
             <li>
               <strong>OPT-0</strong> gives me a baseline by stripping only
-              comments and blank lines.
+              comments and blank lines
             </li>
             <li>
               <strong>OPT-1</strong> removes duplicate tests within an
               <code>if</code>/<code>elif</code> chain and eliminates branches
               that can never run. By tracking how user input flows through
-              the program, it can tell which conditions need to be evaluated
-              at runtime.
+              the program, it can tell which conditions must be evaluated
+              at runtime
             </li>
             <li>
-              <strong>OPT-2</strong> runs OPT-1, then converts the program to
-              static single assignment (SSA) form. Each assignment gets its own
-              version of a variable, so I can trace each use back to a single
-              definition.
+              <strong>OPT-2</strong> runs OPT-1, converts the program to
+              static single assignment (SSA) form with phi functions, and
+              applies constant propagation, constant folding, common
+              subexpression elimination, and dead code elimination. A final
+              de-SSA pass restores the original variable names before compilation
             </li>
           </ul>
           <p>
-            In SSA form, I use constant propagation and folding to simplify
-            expressions. If <code>a</code> is 2 and <code>b</code> is 3, the
-            optimizer turns <code>var c = a + b</code> into <code>var c = 5</code>.
-            Common subexpression elimination reuses the results of repeated
-            calculations, and dead code elimination removes unused assignments.
-            The optimizer then restores the original variable names before
-            compilation. For now, it skips programs that contain loops.
-          </p>
-          <p>
-            Across six test programs, the compiler generated 67 assembly
-            instructions at OPT-0, 45 at OPT-1, and 31 at OPT-2, excluding
+            To ensure that outputs stayed the same, I ran several test programs
+            with the same inputs at every optimization level and then compared
+            them. Across six test programs, the compiler generated 67 assembly
+            instructions with OPT-0, 45 with OPT-1, and 31 with OPT-2, excluding
             labels. That’s <strong>53.7% fewer instructions</strong> at OPT-2
             than at OPT-0, with identical program output at all three levels.
           </p>
+
+          <section aria-labelledby="score-calculator-heading">
+            <h3 id="score-calculator-heading">Optimization at work</h3>
+            <p>
+              My score calculator went from 22 assembly instructions at OPT-0
+              to 9 at OPT-1 and just 4 at OPT-2. At two bytes per instruction,
+              that cut the program size from 44 bytes to 8, an
+              <strong>81.8% reduction</strong>.
+            </p>
+            <p>
+              Since <code>base</code> is 6 and <code>bonus</code> is 4, only
+              the <code>base &gt; bonus</code> branch can run. OPT-1 removes
+              the other branches. OPT-2 evaluates <code>(6 + 4) × 2 + 5</code>
+              at compile time. The second instruction in the OPT-2 listing,
+              <code>addi x1, x7, 25</code>, loads that result directly into
+              <code>x1</code>. All that’s left to calculate is
+              <code>25 × multiplier</code>.
+            </p>
+            <p>
+              With <code>3</code> as the input multiplier, the NACAIS program
+              prints <code>Final score: 75</code> at all three optimization
+              levels.
+            </p>
+
+            <details class="cpu-demo">
+              <summary>
+                ${textRowIcon}
+                <span>View the NACAIS source code</span>
+              </summary>
+              <pre tabindex="0" aria-label="Score calculator source code in NACAIS"><code>input multiplier
+var base = 6
+var bonus = 4
+var score = 0
+
+if base &lt; bonus
+var total = base - bonus
+var adjusted = total * 2
+var score = adjusted + 5
+endcond
+
+elif base == bonus
+var total = base + bonus
+var adjusted = total * 3
+var score = adjusted + 10
+endcond
+
+elif base &gt; bonus
+var total = base + bonus
+var adjusted = total * 2
+var score = adjusted + 5
+endcond
+
+else
+var score = base + 1
+endcond
+
+var score = score * multiplier
+disp "Final score: " score
+stop</code></pre>
+            </details>
+
+            <details class="cpu-demo assembly-demo">
+              <summary>
+                ${textRowIcon}
+                <span>View assembly instructions by optimization level</span>
+              </summary>
+              <div class="assembly-tabs" role="tablist" aria-label="Assembly optimization level">
+                <button type="button" role="tab" id="score-opt-0" aria-controls="score-asm-0" aria-selected="true" tabindex="0">OPT-0</button>
+                <button type="button" role="tab" id="score-opt-1" aria-controls="score-asm-1" aria-selected="false" tabindex="-1">OPT-1</button>
+                <button type="button" role="tab" id="score-opt-2" aria-controls="score-asm-2" aria-selected="false" tabindex="-1">OPT-2</button>
+              </div>
+              <pre role="tabpanel" id="score-asm-0" aria-labelledby="score-opt-0" tabindex="0"><code>addi x0, x7, 3
+addi x1, x7, 6
+addi x2, x7, 4
+addi x3, x7, 0
+bge  x1, x2, elif_1
+sub  x4, x1, x2
+muli x5, x4, 2
+addi x3, x5, 5
+jal  x7, end_cond_1
+elif_1:
+bne  x1, x2, elif_2
+add  x4, x1, x2
+muli x5, x4, 3
+addi x3, x5, 10
+jal  x7, end_cond_1
+elif_2:
+ble  x1, x2, else_1
+add  x4, x1, x2
+muli x5, x4, 2
+addi x3, x5, 5
+jal  x7, end_cond_1
+else_1:
+addi x3, x1, 1
+end_cond_1:
+mul  x3, x3, x0
+halt</code></pre>
+              <pre role="tabpanel" id="score-asm-1" aria-labelledby="score-opt-1" tabindex="0" hidden><code>addi x0, x7, 3
+addi x1, x7, 6
+addi x2, x7, 4
+addi x3, x7, 0
+add  x4, x1, x2
+muli x5, x4, 2
+addi x3, x5, 5
+mul  x3, x3, x0
+halt</code></pre>
+              <pre role="tabpanel" id="score-asm-2" aria-labelledby="score-opt-2" tabindex="0" hidden><code>addi x0, x7, 3
+addi x1, x7, 25
+mul  x1, x1, x0
+halt</code></pre>
+            </details>
+          </section>
+
           <a class="pdf-expand" href="pdfs/NACAIS_Optimizer_Paper.pdf"
              data-pdf-title="An Optimizer for the NACAIS Compiler"
              aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
@@ -4655,15 +4809,26 @@ HALT</code></pre>
           <h2>Programming &amp; embedded systems</h2>
           <ul>
             <li>C, C++, and Python</li>
-            <li>SystemVerilog, RISC-V assembly</li>
+            <li>RISC-V assembly</li>
             <li>Embedded C, STM32 and Raspberry Pi microcontrollers</li>
             <li>MATLAB and R</li>
           </ul>
 
-          <h2>Hardware &amp; lab equipment</h2>
+          <h2>Hardware design &amp; simulation</h2>
           <ul>
-            <li>PCB design with KiCad and circuit simulation with LTspice</li>
-            <li>Oscilloscopes, multimeters, function generators, and DC power supplies</li>
+            <li>RTL design and verification with SystemVerilog</li>
+            <li>PCB design with KiCad</li>
+            <li>Gate-level digital circuit design with
+              <button type="button" class="circuit-link" data-circuit-chip="rf"
+                      data-circuit-collection="personal" data-circuit-section="digital-logic-heading"
+                      aria-label="Digital Logic Sim projects">Digital Logic Sim</button></li>
+            <li>Analog circuit simulation with LTspice</li>
+          </ul>
+
+          <h2>Lab equipment</h2>
+          <ul>
+            <li>Oscilloscopes and multimeters</li>
+            <li>Function generators and DC power supplies</li>
           </ul>
 
           <h2>Development tools</h2>
@@ -4775,9 +4940,45 @@ HALT</code></pre>
       eyebrow.textContent = readChipLabel(chip, ".chip-name");
       initializeGateDemo();
       initializeIsaDemo();
+      initializeAssemblyTabs();
       initializeLogicProjectDemos();
       initializeProjectTrivia();
       syncPerformanceTriggers();
+    }
+
+    function initializeAssemblyTabs() {
+      const group = panelContent.querySelector(".assembly-tabs");
+      if (!group) return;
+
+      const tabs = [...group.querySelectorAll('[role="tab"]')];
+      const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+
+      function selectTab(index) {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          panels[i].hidden = !active;
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(index));
+        tab.addEventListener("keydown", event => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          let next;
+          switch (event.key) {
+            case "ArrowLeft": next = (index + tabs.length - 1) % tabs.length; break;
+            case "ArrowRight": next = (index + 1) % tabs.length; break;
+            case "Home": next = 0; break;
+            case "End": next = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          selectTab(next);
+          tabs[next].focus();
+        });
+      });
     }
 
     // ISA decoder: inverse of the encodings in assembler.py.
@@ -5217,7 +5418,7 @@ HALT</code></pre>
       const message = trivia.querySelector("[data-trivia-message]");
       const fact = trivia.querySelector("[data-trivia-fact]");
       const starterProjects = new Set([
-        "ringcounter", "asynccounter", "synccounter", "fiblfsr", "flexcounter", "traffic"
+        "ringcounter", "asynccounter", "synccounter", "flexcounter"
       ]);
 
       function render() {
@@ -6408,7 +6609,7 @@ HALT</code></pre>
       const note = document.createElement("div");
       note.className = "pdf-note";
       note.setAttribute("role", "status");
-      note.textContent = "Loading paper…";
+      note.textContent = "Loading PDF…";
       pdfViewport.replaceChildren(note);
       pdfViewport.scrollTo(0, 0);
 
@@ -6580,7 +6781,7 @@ HALT</code></pre>
         if (signal.aborted) return;
         if (error.status === 404 || error.name === "MissingPDFException") {
           session.abort();
-          note.textContent = "This paper is currently unavailable. Please check back later.";
+          note.textContent = "This PDF is currently unavailable. Please check back later.";
           pdfViewport.replaceChildren(note);
           pdfControls.hidden = true;
         } else {
@@ -7733,9 +7934,12 @@ HALT</code></pre>
             <h2 id="digital-logic-heading">Digital Logic Sim Circuit Design Projects</h2>
             <p class="entry-meta">May - November 2026 · Digital Logic Sim</p>
             <p>
-              Digital Logic Sim lets me build systems from logic gates and reusable chips.
-              These projects involve planning the circuit, actually creating it, debugging
-              its behavior, and keeping each design neat and compact.
+              Digital Logic Sim starts you off with just a NAND gate and enables you to
+              design digital circuits from the ground up with wires and pre-made chips.
+              The catch is that you have to drag and drop the gates and chips in order to
+              create my designs. These designs involve planning the circuit, actually
+              creating it, debugging its behavior, and keeping the overall layout neat
+              and compact.
             </p>
 
             <section class="logic-project-entry" aria-labelledby="logic-ringcounter-heading">
@@ -7745,7 +7949,7 @@ HALT</code></pre>
                 one-hot pattern: <code>1000</code>, <code>0100</code>, <code>0010</code>,
                 and <code>0001</code>. The <code>EN</code> input starts and stops the
                 circuit. Switching <code>EN</code> on resets the counter to
-                <code>1000</code>, so each run begins the same way.
+                <code>1000</code>, so each run can begin the same way.
               </p>
 
               <figure>
@@ -7854,10 +8058,9 @@ HALT</code></pre>
               <p>
                 The Fibonacci name comes from the recurrence idea: new values depend
                 on earlier values, much like the Fibonacci sequence. Here, tapped
-                bits are combined with XOR and fed back into one end of the register;
-                the output is not the familiar sequence of Fibonacci numbers.
-                It is deterministic because the same seed and feedback rule always
-                produce the same sequence.
+                bits are combined with XOR and fed back into one end of the register.
+                It is deterministic, however, because the same seed and feedback rule
+                always produce the same sequence.
               </p>
               <p>
                 <code>EN</code> starts and stops the circuit, while <code>RST</code>
@@ -7954,7 +8157,7 @@ HALT</code></pre>
                 with timing logic deciding when to move to the next light. The
                 circuit asserts <code>RED</code> for 12 clock cycles,
                 <code>YELLOW</code> for 3 clock cycles, and <code>GREEN</code> for
-                8 clock cycles. These outputs indicate which light is active.
+                8 clock cycles. The LEDs indicate which light is active.
               </p>
               <p>
                 <code>EN</code> starts and stops the controller, while
@@ -7989,21 +8192,21 @@ HALT</code></pre>
                 has flipped during storage or transmission. Hamming(7,4) packages
                 four data bits with three parity bits. My circuit receives them in
                 the order <code>P1, P2, D1, P3, D2, D3, D4</code> and uses XOR parity
-                checks to identify a single-bit error, correct it, and output
+                checks to identify a single-bit error, correct it, and output the data
                 <code>D1, D2, D3, D4</code> along with an error flag.
               </p>
               <p>
                 This demonstrates the idea behind error-correcting codes: adding
                 a little redundancy allows hardware to recover useful data instead
                 of simply reporting that something went wrong. It is relevant to
-                reliable memory and communication systems. This seven-bit code
-                corrects one flipped bit; it cannot reliably distinguish a double-bit
-                error from a single-bit error.
+                reliable memory and communication systems. It is important to mention
+                that this seven-bit code corrects one flipped bit; it cannot reliably
+                distinguish a double-bit error from a single-bit error.
               </p>
 
               <section class="logic-demo" data-hamming-demo aria-labelledby="hamming-demo-heading">
                 <h4 id="hamming-demo-heading">Try the Hamming decoder</h4>
-                <p id="hamming-help">Toggle any input bit. The decoder uses XOR parity checks to locate a single-bit error and recover the data.</p>
+                <p id="hamming-help">Toggle any bit. The decoder uses XOR parity checks to locate a single-bit error and recover the data.</p>
                 <div class="logic-bit-bank hamming-bits" data-hamming-bits role="group"
                      aria-label="Received bits: P1, P2, D1, P3, D2, D3, D4"
                      aria-describedby="hamming-help"></div>
@@ -8016,7 +8219,7 @@ HALT</code></pre>
                   <p data-hamming-explanation></p>
                 </div>
                 <p>Error bit: 1 means a parity check failed; 0 means all parity checks passed.</p>
-                <p>Assumes at most one flipped bit. Hamming(7,4) cannot distinguish a double-bit error from a single-bit error.</p>
+                <p>Hamming(7,4) cannot distinguish a double-bit error from a single-bit error.</p>
                 <button type="button" class="logic-action" data-hamming-reset>Reset example</button>
               </section>
 
@@ -8044,7 +8247,7 @@ HALT</code></pre>
               <p>
                 Counters track hours, minutes, and seconds, with 7-segment displays
                 showing the time in 24-hour format. <code>EN</code> starts and stops
-                the clock, and <code>RST</code> clears the time to <code>00:00:00</code>.
+                the clock, and <code>RST</code> clears the time and deactivates the displays.
                 After <code>23:59:59</code>, the clock rolls over to <code>00:00:00</code>.
               </p>
 
@@ -8081,15 +8284,15 @@ HALT</code></pre>
                 <code>WRITING</code> and <code>READING</code> indicate when their
                 respective operations are active, while <code>EMPTY</code> and
                 <code>FULL</code> indicate whether the FIFO has no queued data or
-                all eight registers are occupied.
+                all eight registers are occupied, respectively.
               </p>
               <p>
                 The read and write pointers each use a state machine built from
                 three D flip-flops to select among the eight registers. A T flip-flop
                 supplies an extra wrap-tracking bit for the <code>EMPTY</code>/<code>FULL</code>
                 logic, allowing it to distinguish an empty FIFO from a full one when
-                the pointer addresses match. This is control information; each stored
-                data value remains 8 bits wide.
+                the pointer addresses match. This is just control information; each
+                stored data value remains 8 bits wide.
               </p>
 
               <figure>
@@ -8122,7 +8325,7 @@ HALT</code></pre>
               <p>
                 The <button type="button" class="circuit-link" data-circuit-chip="control">Control Unit chip</button>
                 contains the full write-up on the processor,
-                assembler, NACAIS, and NACAIS optimizer.
+                assembler, NACAIS compiler, and NACAIS optimizer.
               </p>
               <p>
                 As for hardware specifics, the processor consists mainly of a program counter,
@@ -8227,6 +8430,26 @@ HALT</code></pre>
               </button>
               <figcaption>Pipelined CPU with branch prediction design</figcaption>
             </figure>
+
+            <a class="pdf-expand" href="pdfs/midtermreport.pdf"
+               data-pdf-title="Pipelined CPU Design Report"
+               aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
+              <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6" />
+              </svg>
+              <span>Read the Pipelined CPU Design Report</span>
+            </a>
+
+            <a class="pdf-expand" href="pdfs/finalreport.pdf"
+               data-pdf-title="Multicore CPU with Caches Design Report"
+               aria-haspopup="dialog" aria-controls="image-viewer" target="_blank" rel="noopener noreferrer">
+              <svg class="cpu-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6" />
+              </svg>
+              <span>Read the Multicore CPU with Caches Design Report</span>
+            </a>
           </section>
 
           <section class="portfolio-entry">
