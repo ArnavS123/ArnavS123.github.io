@@ -3672,7 +3672,7 @@ THE SOFTWARE.
       <label class="performance-choice">
         <input type="radio" name="performance-mode" value="minimal" />
         <span><strong>Minimal</strong>
-          <small>Disables navigation pulses, signals inside chip panels, circuit startup wave, and chip glow</small></span>
+          <small>Also disables navigation pulses, signals inside chip panels, circuit startup wave, and chip glow</small></span>
       </label>
     </fieldset>
     <p class="performance-footnote">Your selection is remembered on this device.</p>
@@ -4391,12 +4391,16 @@ THE SOFTWARE.
             <li><strong>Datapath:</strong> 8-bit operations</li>
             <li><strong>Instruction format:</strong> custom 16-bit ISA</li>
             <li><strong>Data memory:</strong> 256 bytes of RAM</li>
+            <li><strong>Instruction memory:</strong> 512 bytes of ROM</li>
+            <li><strong>Register file:</strong> 8 registers total: 7 write, 1 read</li>
             <li>
-              <strong>Zero register:</strong> <code>x7</code>
+              <strong>Read / Zero register:</strong> <code>x7</code>
               (<button type="button" class="chip-fact-trigger"
                        data-chip-tooltip aria-controls="x7-fact-tooltip"
                        aria-describedby="x7-fact-tooltip" aria-expanded="false">fun fact</button>)
             </li>
+            # TODO: ALU, what operations do I support (just put symbols like +, -, x, >>, <<, etc...)
+            # TODO: Branch stuff, what branch types do I support (==, !=, >, <=, etc...);
           </ul>
 
           <h2>Designing the Instruction Set Architecture</h2>
@@ -5139,7 +5143,7 @@ HALT</code></pre>
         render();
       });
       demo.querySelector("[data-lfsr-reset]").addEventListener("click", () => {
-        state.word = state.seed;
+        state.word = parseInt("00000000", 2);
         state.clocks = 0;
         seedInput.value = state.seed.toString(2).padStart(8, "0");
         clearError();
@@ -7841,10 +7845,11 @@ HALT</code></pre>
               <p>
                 A linear feedback shift register (LFSR) shifts stored bits on each
                 clock pulse and calculates a new input bit from selected positions,
-                called taps. My 8-bit design XORs stages 4, 5, 6, and 8 to generate
-                a pseudo-random sequence with very little hardware. Pseudo-random
-                number generators are useful for repeatable simulations and for
-                generating varied test patterns that exercise digital circuits.
+                called taps. My 8-bit design XORs stages 4, 5, 6, and 8 (<code>Q3</code>,
+                <code>Q4</code>, <code>Q5</code>, <code>Q7</code>) to generate a pseudo-random
+                sequence with very little hardware. Pseudo-random number generators are useful
+                for repeatable simulations and for generating varied test patterns that exercise
+                digital circuits.
               </p>
               <p>
                 The Fibonacci name comes from the recurrence idea: new values depend
@@ -7874,7 +7879,7 @@ HALT</code></pre>
                   </label>
                   <button type="submit" class="logic-action">Load seed</button>
                   <button type="button" class="logic-action" data-lfsr-clock>Clock</button>
-                  <button type="button" class="logic-action" data-lfsr-reset>Reset to seed</button>
+                  <button type="button" class="logic-action" data-lfsr-reset>Reset</button>
                 </form>
                 <p class="logic-demo-error" id="lfsr-seed-error" data-lfsr-error role="alert" hidden></p>
                 <div class="logic-demo-result" role="status" aria-live="polite" aria-atomic="true">
