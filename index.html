@@ -277,10 +277,6 @@ THE SOFTWARE.
       font-size: 23px;
     }
 
-    .chip-name-smallB {
-      font-size: 25px;
-    }
-
     .chip-description {
       fill: var(--chip-accent);
       font: 11px monospace;
@@ -3043,11 +3039,11 @@ THE SOFTWARE.
       text-align: right;
       white-space: normal;
     }
-    .quick-nav-link:not(:disabled):hover { background: #2d4134; }
-    .quick-nav-link[aria-current="page"] { border-color: #ad9c69; background: #30392a; }
     .quick-nav-children { margin: 5px 0 8px 12px; padding-left: 8px; border-left: 1px solid #63765d; }
     .quick-nav-children li + li { margin-top: 4px; }
     .quick-nav-children .quick-nav-link { font-size: 12px; background: #17281f; }
+    .quick-nav-link:not(:disabled, [aria-current="page"]):hover { background: #2d4134; }
+    .quick-nav-link[aria-current="page"] { border-color: #ad9c69; background: #30392a; }
     .quick-nav-transition {
       position: fixed;
       inset: 0;
@@ -3099,24 +3095,24 @@ THE SOFTWARE.
         <strong>QUICKNAV</strong>
         <button id="quick-nav-dismiss" class="quick-nav-dismiss" type="button" aria-label="Close Quick Navigate">×</button>
       </div>
-      <p>Tired of long animations and extra clicks? Jump straight to what I've built with QuickNav.</p>
+      <p>Tired of long animations and extra clicks? Jump straight to what I’ve built with QuickNav.</p>
       <ul class="quick-nav-list">
-        <li><button type="button" class="quick-nav-link" data-quick-chip="overview"><span>Main circuit</span><small>CHIP OVERVIEW</small></button></li>
-        <li><button type="button" class="quick-nav-link" data-quick-chip="pc"><span>About me</span><small>PROGRAM COUNTER</small></button></li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="overview"><span>Main Circuit</span><small>CHIP OVERVIEW</small></button></li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="pc"><span>About Me</span><small>PROGRAM COUNTER</small></button></li>
+        <li><button type="button" class="quick-nav-link" data-quick-chip="control"><span>Signature Project</span><small>CONTROL UNIT</small></button></li>
         <li class="quick-nav-group">
-          <button type="button" class="quick-nav-link" data-quick-chip="rf"><span>Past projects</span><small>REGISTER FILE</small></button>
+          <button type="button" class="quick-nav-link" data-quick-chip="rf"><span>Projects</span><small>REGISTER FILE</small></button>
           <ul id="quick-nav-projects" class="quick-nav-children">
-            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="personal"><span>Personal projects</span><small>HIGH REGISTERS</small></button></li>
-            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="academic"><span>Academic projects</span><small>LOW REGISTERS</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="personal"><span>Personal Projects</span><small>HIGH REGISTERS</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="rf" data-quick-collection="academic"><span>Academic Projects</span><small>LOW REGISTERS</small></button></li>
           </ul>
         </li>
-        <li><button type="button" class="quick-nav-link" data-quick-chip="control"><span>Signature project</span><small>CONTROL UNIT</small></button></li>
         <li><button type="button" class="quick-nav-link" data-quick-chip="alu"><span>Skills</span><small>ARITHMETIC LOGIC UNIT</small></button></li>
         <li class="quick-nav-group">
           <button type="button" class="quick-nav-link" data-quick-chip="memory"><span>Experiences</span><small>CACHE HIERARCHY</small></button>
           <ul id="quick-nav-experiences" class="quick-nav-children">
-            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="partTime"><span>Part-time jobs</span><small>L1 CACHE</small></button></li>
-            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="internships"><span>Internships &amp; research</span><small>L2 CACHE</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="partTime"><span>Part-Time Jobs</span><small>L1 CACHE</small></button></li>
+            <li><button type="button" class="quick-nav-link" data-quick-chip="memory" data-quick-collection="internships"><span>Internships &amp; Research</span><small>L2 CACHE</small></button></li>
           </ul>
         </li>
         <li><button type="button" class="quick-nav-link" data-quick-chip="io"><span>Connect</span><small>I/O CONTROLLER</small></button></li>
@@ -3453,9 +3449,9 @@ THE SOFTWARE.
       <circle class="orientation-dot" cx="221" cy="19" r="3" />
 
       <text class="chip-index" x="24" y="35">ALIAS: REGISTER FILE</text>
-      <text class="chip-name chip-name-smallB" x="24" y="82">PAST PROJECTS</text>
+      <text class="chip-name" x="24" y="82">PROJECTS</text>
       <text class="chip-description" x="24" y="119">
-        Collection of Older Projects
+        Personal &amp; Academic Work
       </text>
     </g>
 
@@ -3540,10 +3536,10 @@ THE SOFTWARE.
   </svg>
   <p id="route-status" class="route-status" role="status"></p>
 
-  <dialog id="projects-board" aria-label="Past projects: personal and academic collections">
+  <dialog id="projects-board" aria-label="Personal and academic project collections">
     <div class="projects-toolbar">
-      <button id="leave-projects" type="button" aria-label="Back to main circuit" autofocus>← Main circuit</button>
-      <span>ARNAV SRIVASTAVA / PAST PROJECTS</span>
+      <button id="leave-projects" type="button" aria-label="Back to Main Circuit" autofocus>← Main Circuit</button>
+      <span>ARNAV SRIVASTAVA / PROJECTS</span>
     </div>
     <div id="projects-stage">
       <svg id="projects-circuit" class="circuit" viewBox="0 0 900 500" role="group"
@@ -3573,7 +3569,7 @@ THE SOFTWARE.
       <span id="panel-label" class="panel-eyebrow"></span>
 
       <button id="close-chip" type="button" autofocus>
-        Back to circuit ↗
+        Back to Main Circuit ↗
       </button>
     </div>
 
@@ -7805,7 +7801,7 @@ halt</code></pre>
     document.addEventListener("visibilitychange", syncGridDepth);
     window.addEventListener("blur", resetGridDepth);
 
-    // ── Past Projects: nested circuit and editable collection content ──
+    // ── Projects: nested circuit and editable collection content ──
     const projectsBoard = document.querySelector("#projects-board");
     const projectsSvg = document.querySelector("#projects-circuit");
     const projectsStage = document.querySelector("#projects-stage");
@@ -7865,6 +7861,16 @@ halt</code></pre>
                 first instruction to be <em>get to know Arnav</em>.
               </p>
 
+              <h4>Control Unit: The project that started it all</h4>
+              <p>
+                The control unit coordinates how a CPU executes instructions, so it
+                gets the top spot in my layout. It houses my signature project:
+                the custom CPU, assembler, and NACAIS compiler and optimizer. That
+                project helped shape my portfolio’s direction and was a major reason
+                for creating this website. It seemed only fair to let this project
+                run the show inside its own CPU-inspired portfolio.
+              </p>
+
               <h4>Register File: Projects worth keeping close</h4>
               <p>
                 A register file keeps working values within quick reach of the CPU.
@@ -7882,16 +7888,6 @@ halt</code></pre>
                 where your first visit starts, before you move toward academic projects.
               </p>
 
-              <h4>Control Unit: The project that started it all</h4>
-              <p>
-                The control unit coordinates how a CPU executes instructions, so it
-                gets the top spot in my layout. It houses my signature project:
-                the custom CPU, assembler, and NACAIS compiler and optimizer. That
-                project helped shape my portfolio’s direction and was a major reason
-                for creating this website. It seemed only fair to let this project
-                run the show inside its own CPU-inspired portfolio.
-              </p>
-
               <h4>ALU: My ECE toolbox</h4>
               <p>
                 The arithmetic logic unit performs arithmetic and logical operations
@@ -7905,8 +7901,8 @@ halt</code></pre>
               <p>
                 Caches connect a processor to the larger memory system, keeping
                 copies of data nearby for faster access. Here, they hold experiences
-                I can draw on. The Past Project collection in the register file focuses on
-                what I have built. Meanwhile this Experiences collection focuses on my
+                I can draw on. The Projects chip highlights what I have built,
+                while the Experiences chip focuses on my
                 contribution to teams, both in the classroom and in larger organizations,
                 where my work became part of something bigger than myself.
               </p>
@@ -8781,8 +8777,8 @@ halt</code></pre>
     // Shared navigation, with separate register-bank and cache-package artwork.
     const collectionBoards = {
       rf: {
-        title: "PAST PROJECTS", description: "Personal and academic project collections",
-        backLabel: "← Past projects", pages: archivePages, last: "personal",
+        title: "PROJECTS", description: "Personal and academic project collections",
+        backLabel: "Back to Projects ↗", pages: archivePages, last: "personal",
         chips: [
           ["personal", "PERSONAL", "Independent Builds & Experiments", "pc", "HIGH REGISTERS"],
           ["academic", "ACADEMIC", "Coursework & Team Projects", "rf", "LOW REGISTERS"]
@@ -8790,7 +8786,7 @@ halt</code></pre>
       },
       memory: {
         title: "EXPERIENCES", description: "Part-time jobs and internships",
-        backLabel: "← Experiences", pages: experiencePages, last: "partTime",
+        backLabel: "Back to Experiences ↗", pages: experiencePages, last: "partTime",
         chips: [
           ["partTime", "PART-TIME JOBS", "Teaching & Responsibilities", "pc", "L1 CACHE"],
           ["internships", "INTERNSHIPS & RESEARCH", "Projects & Contributions", "rf", "L2 CACHE", ["INTERNSHIPS &", "RESEARCH"]]
@@ -9039,7 +9035,7 @@ halt</code></pre>
       const bounds = compact ? projectsSvg.getBoundingClientRect()
         : archiveChips[archiveSelection].querySelector(".chip-inset").getBoundingClientRect();
       const inset = compact ? 12 : 3;
-      // Reserve space for Main circuit, including on phones and short screens.
+      // Reserve space for Main Circuit, including on phones and short screens.
       const toolbarBottom = projectsToolbar.getBoundingClientRect().bottom;
       const top = Math.max(bounds.top + inset, toolbarBottom + 12);
       Object.assign(chipPanel.style, {
@@ -9310,7 +9306,7 @@ halt</code></pre>
       finally { animation?.cancel(); }
     }
 
-    async function quickNavigate(destination, collectionId = null, label = "Main circuit") {
+    async function quickNavigate(destination, collectionId = null, label = "Main Circuit") {
       if (navigationIsBusy() || introCursorBusy || welcomeScreen.open ||
           performanceDialog.open || imageViewer.open) return;
       if (destination !== "overview" && !Object.hasOwn(chips, destination)) return;
