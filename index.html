@@ -4317,7 +4317,7 @@ THE SOFTWARE.
               <button type="button" class="circuit-link" data-circuit-chip="memory"
                       data-circuit-collection="partTime" data-circuit-section="teaching-ece362"
                       aria-label="Teaching assistant experience in Microprocessor Systems and Interfacing">teaching assistant</button></li>
-            <li>Cybersecurity</li>
+            <li>Computer Security</li>
           </ul>
 
           <h2>Recent achievements I’m proud to share</h2>
@@ -4367,6 +4367,36 @@ THE SOFTWARE.
               Fremont Community Services Department and received a Certificate of
               Achievement for Exceptional Community Service.
             </p>
+          </section>
+
+          <section aria-labelledby="current-project-heading">
+            <h2 id="current-project-heading">What I’m working on right now</h2>
+            <p>
+              I designed and tested a custom field-programmable gate array (FPGA) in
+              Digital Logic Sim. It has four configurable logic blocks, contains a
+              three-input lookup table (3-LUT) in each of them, and is has four input
+              switches.
+            </p>
+            <p>
+              With one bitstream, I turned the FPGA into a 2-bit adder. With another,
+              I created a 3-bit synchronous counter that counted from 
+              <code>0</code> to <code>7</code>, incrementing every clock cycle,
+              all without moving a single wire.
+            </p>
+            <p>
+              I am now writing an FPGA compiler called <strong>FABLE</strong>
+              (FPGA Architecture Bitstream Logic Encoder). My goal is to describe
+              a circuit and let FABLE generate the 112 bits that configure the
+              logic blocks and the interconnects between them.
+            </p>
+            <figure>
+              <button type="button" class="image-expand" aria-label="Enlarge my FPGA design"
+                      aria-haspopup="dialog" aria-controls="image-viewer">
+                <img src="images/fpga.png" alt="Four logic blocks and their programmable connections in my FPGA"
+                     loading="lazy" />
+              </button>
+              <figcaption>My custom FPGA in Digital Logic Sim</figcaption>
+            </figure>
           </section>
         `
       },
