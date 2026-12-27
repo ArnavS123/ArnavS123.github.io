@@ -684,6 +684,80 @@ THE SOFTWARE.
       line-height: 1.6;
     }
 
+    /* VMemSim results in the Academic Projects chip. */
+    .vmem-results {
+      margin: 1.75em 0;
+      overflow-x: auto;
+      scrollbar-color: var(--panel-border) var(--panel-fill);
+    }
+
+    .vmem-results:focus-visible {
+      outline: 2px solid var(--panel-accent);
+      outline-offset: 4px;
+    }
+
+    .vmem-results table {
+      width: 100%;
+      min-width: 31em;
+      border-spacing: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #00000012;
+      font-size: 0.875em;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+      text-align-last: auto;
+    }
+
+    .vmem-results caption {
+      padding-bottom: 0.8em;
+      color: var(--panel-accent);
+      font-family: var(--font-mono);
+      text-align: left;
+    }
+
+    .vmem-results :is(th, td) {
+      padding: 0.7em 0.55em;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .vmem-results th { font-weight: 600; }
+    .vmem-results thead { background: #91a4bb20; color: #c6d7e9; }
+    .vmem-results thead th { border-bottom: 1px solid var(--panel-border); text-wrap: balance; }
+    .vmem-results th[scope="row"] { font-family: var(--font-mono); }
+    .vmem-results th[scope="rowgroup"] {
+      width: 22%;
+      background: #91a4bb0d;
+      color: #c6d7e9;
+      text-wrap: balance;
+    }
+
+    .vmem-results tbody tr + tr > * { border-top: 1px solid #91a4bb33; }
+    .vmem-results tbody + tbody tr:first-child > * { border-top: 1px solid var(--panel-border); }
+    .vmem-results td, .vmem-results th span { white-space: nowrap; }
+
+    /* On narrow chips, put each workload above its three policy rows. */
+    @container (max-width: 36rem) {
+      .vmem-results table { display: block; min-width: 21.5em; font-size: 0.8125em; }
+      .vmem-results :is(caption, thead, tbody) { display: block; }
+      .vmem-results caption { padding: 0.75em; }
+      .vmem-results tr {
+        display: grid;
+        grid-template-columns: 18fr 13fr 17fr 31fr 21fr;
+      }
+      .vmem-results :is(th, td) { padding: 0.65em 0.25em; align-content: center; }
+      .vmem-results thead th:first-child { display: none; }
+      .vmem-results th[scope="rowgroup"] {
+        grid-column: 1 / -1;
+        width: auto;
+        padding-inline: 0.6em;
+        background: #91a4bb16;
+      }
+      .vmem-results tbody + tbody tr:first-child > :not([scope="rowgroup"]) { border-top: 0; }
+    }
+
     .panel-content .cpu-demo,
     .panel-content .video-expand,
     .panel-content .pdf-expand {
@@ -4380,13 +4454,13 @@ THE SOFTWARE.
             <p>
               With one bitstream, I turned the FPGA into a 2-bit adder. With another,
               I created a 3-bit synchronous counter that counted from 
-              <code>0</code> to <code>7</code>, incrementing every clock cycle,
-              all without moving a single wire.
+              <code>0</code> to <code>7</code>, incrementing every clock cycle.
+              This was all done without moving a single wire.
             </p>
             <p>
               I am now creating an FPGA compiler called <strong>FABLE</strong>
               (FPGA Architecture Bitstream Logic Encoder). My goal is to describe
-              a circuit and let FABLE generate the 112 bits that configure the
+              a circuit and have FABLE generate the 112 bits that configure the
               logic blocks and the interconnects between them.
             </p>
             <figure>
@@ -8653,40 +8727,108 @@ halt</code></pre>
             <p class="entry-meta">August - December 2026 · Python</p>
             <p>
               I built VMemSim in Python to simulate a 256-byte virtual address
-              space split into 16 pages. In my experiments, RAM had room for
-              only four pages. Accessing a page that wasn’t in RAM triggered
-              a page fault. If all four frames were full, which page should
-              the operating system evict?
+              space split into 16 pages. RAM had only four frames, each of which
+              could hold one page. Accessing a page that wasn’t in RAM triggered
+              a page fault. If all four frames were occupied, VMemSim had to
+              decide which page to evict.
             </p>
             <p>
-              I compared first-in, first-out (FIFO) and least recently used
-              (LRU) page replacement with my own variation, <strong>Dirty LRU
-              (DLRU)</strong>. Evicting a modified (dirty) page requires a
-              write to disk. To avoid that cost, DLRU evicts the least recently
-              used clean page and falls back to LRU when every page is dirty.
+              I designed a page replacement policy called <strong>Dirty LRU
+              (DLRU)</strong> and compared it with first-in, first-out (FIFO)
+              and least recently used (LRU). Evicting a dirty (modified) page
+              requires writing its contents back to the disk. To avoid that cost,
+              DLRU evicts the least recently used <em>clean</em> page. If all
+              four pages are dirty, it falls back to standard LRU.
             </p>
             <p>
-              I tested each policy on three read/write workloads, with and
-              without a two-entry translation lookaside buffer (TLB) that caches
-              page-to-frame mappings. Across 18 runs, I tracked TLB hits and
-              misses, page faults, evictions, and dirty write-backs. I added
-              the cost of each TLB lookup, page table lookup, RAM access, and
-              disk transfer to a simulated cycle counter instead of calling
+              I tested each policy on three read/write workloads, both with and
+              without a two-entry translation lookaside buffer (TLB). The TLB
+              caches page-to-frame mappings so that a TLB hit saves a page table
+              lookup. Across 18 runs, I tracked TLB hits and misses, page faults,
+              evictions, and dirty write-backs. I added the cost of each TLB
+              lookup, page table lookup, RAM access, and disk transfer to a
+              simulated cycle counter instead of calling functions like
               <code>delay()</code> or <code>sleep()</code>.
             </p>
+
+            <div class="vmem-results" role="region" aria-labelledby="vmem-results-caption" tabindex="0">
+              <table>
+                <caption id="vmem-results-caption">Results with the two-entry TLB enabled</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Workload</th>
+                    <th scope="col">Policy</th>
+                    <th scope="col">TLB Hits</th>
+                    <th scope="col">Page Faults</th>
+                    <th scope="col">Dirty <span>Write-Backs</span></th>
+                    <th scope="col">Total Cycles</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="rowgroup" rowspan="3">High Temporal Locality</th>
+                    <th scope="row">FIFO</th>
+                    <td>32</td><td>14</td><td>5</td><td>198,056</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">LRU</th>
+                    <td>32</td><td>10</td><td>1</td><td>118,056</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DLRU</th>
+                    <td>32</td><td>10</td><td>0</td><td>108,056</td>
+                  </tr>
+                </tbody>
+                <tbody>
+                  <tr>
+                    <th scope="rowgroup" rowspan="3">Low Temporal Locality</th>
+                    <th scope="row">FIFO</th>
+                    <td>0</td><td>56</td><td>8</td><td>651,256</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">LRU</th>
+                    <td>0</td><td>56</td><td>8</td><td>651,256</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DLRU</th>
+                    <td>0</td><td>52</td><td>5</td><td>581,256</td>
+                  </tr>
+                </tbody>
+                <tbody>
+                  <tr>
+                    <th scope="rowgroup" rowspan="3">Preferred LRU</th>
+                    <th scope="row">FIFO</th>
+                    <td>0</td><td>5</td><td>1</td><td>64,824</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">LRU</th>
+                    <td>0</td><td>5</td><td>1</td><td>64,824</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DLRU</th>
+                    <td>0</td><td>24</td><td>0</td><td>244,824</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
             <p>
-              The workload that repeatedly accessed the same few pages produced
-              32 TLB hits in 56 accesses. That cut the average cost of address
-              translation from 100 to 43.86 cycles per access, a
-              <strong>56.14% reduction</strong>. The other two workloads had
-              no TLB hits.
+              The High Temporal Locality workload repeatedly accessed the same
+              few pages, producing 32 TLB hits in 56 accesses. The TLB cut the
+              average cost of address translation from 100 to 43.86 cycles per
+              access, a <strong>56.14% reduction</strong>.
             </p>
             <p>
-              On the low-locality workload, DLRU reduced dirty write-backs
-              from 8 to 5 and page faults from 56 to 52 compared with LRU.
-              On a workload I designed to favor LRU, DLRU saved one disk
-              write but caused a page fault on all 24 accesses. LRU had
-              just 5 page faults.
+              The Low Temporal Locality workload accessed pages in random order
+              and produced no TLB hits. With both FIFO and LRU, every access
+              triggered a page fault. On the other hand, DLRU managed to reduce
+              page faults from 56 to 52 and dirty write-backs from 8 to 5.
+            </p>
+            <p>
+              On the Preferred LRU workload, DLRU saved one disk write at the
+              cost of 19 extra page faults. All 24 accesses triggered page faults
+              under DLRU, compared to just 5 under LRU. As a result, DLRU took
+              244,824 cycles to finish the workload, while LRU took only 64,824.
             </p>
             <a class="pdf-expand" href="pdfs/EECS%20251%20-%20Advanced%20OS_%20Project%20Report%20-%20Arnav%20Srivastava.pdf"
                data-pdf-title="VMemSim: Impact of TLBs and Page Replacement"
