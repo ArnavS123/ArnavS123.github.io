@@ -1736,7 +1736,8 @@ THE SOFTWARE.
       letter-spacing: 0.1em;
     }
 
-    #close-image {
+    #close-image,
+    .portrait-arrow {
       padding: 9px 14px;
       border: 1px solid #526d5c;
       border-radius: 5px;
@@ -1753,9 +1754,57 @@ THE SOFTWARE.
       background: #ffffff0a;
     }
 
-    #close-image:focus-visible {
+    #close-image:focus-visible,
+    .portrait-arrow:focus-visible {
       outline: 2px solid #94aa98;
       outline-offset: 3px;
+    }
+
+    /* Only the About Me name opens the portrait gallery. */
+    #image-viewer:not(.portrait-gallery) :is(.portrait-arrow, #portrait-count) {
+      display: none;
+    }
+    #portrait-count {
+      display: inline-block;
+      margin-left: 12px;
+      color: #d4d8cf;
+      font: 12px/1.4 var(--font-mono);
+      letter-spacing: normal;
+    }
+    .portrait-arrow {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      padding: 0;
+    }
+    .portrait-arrow:hover { background: #26392c; }
+    #portrait-prev { grid-area: prev; }
+    #portrait-next { grid-area: next; }
+    #image-viewer.portrait-gallery figure {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "prev photo next" "caption caption caption";
+    }
+    .portrait-gallery #enlarged-image {
+      grid-area: photo;
+      min-width: 0;
+      height: 100%;
+    }
+    .portrait-gallery #viewer-error { grid-area: photo; }
+    .portrait-gallery #enlarged-caption {
+      grid-area: caption;
+      justify-self: center;
+      max-height: none;
+    }
+    @media (max-width: 700px) and (orientation: portrait) {
+      /* Keep the full photo width and move the arrows beside the caption. */
+      #image-viewer.portrait-gallery figure {
+        grid-template-areas: "photo photo photo" "prev caption next";
+      }
+    }
+    @media (max-width: 480px) {
+      #portrait-count { display: block; margin: 4px 0 0; }
     }
 
     /* The paper reader shares the media dialog, backdrop, and close button. */
@@ -3696,6 +3745,7 @@ THE SOFTWARE.
     <div class="image-viewer-toolbar">
       <div class="viewer-heading">
         <span id="viewer-kind">IMAGE VIEWER</span>
+        <span id="portrait-count" role="status" aria-atomic="true"></span>
         <span id="pdf-title" hidden></span>
       </div>
       <div id="pdf-actions" hidden>
@@ -3730,6 +3780,20 @@ THE SOFTWARE.
 
     <figure>
       <img id="enlarged-image" alt="" />
+      <button type="button" id="portrait-prev" class="portrait-arrow"
+              aria-label="Previous photo" aria-controls="enlarged-image" aria-keyshortcuts="ArrowLeft">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 5 8.5 12l7 7" />
+        </svg>
+      </button>
+      <button type="button" id="portrait-next" class="portrait-arrow"
+              aria-label="Next photo" aria-controls="enlarged-image" aria-keyshortcuts="ArrowRight">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 5l7 7-7 7" />
+        </svg>
+      </button>
       <div id="video-player" hidden>
         <video id="enlarged-video" playsinline preload="none" tabindex="0"
                aria-label="Video player" hidden>
@@ -4321,7 +4385,8 @@ THE SOFTWARE.
         html: `
           <h1 id="chip-heading" aria-label="Hi, I’m Arnav!">Hi, I’m <button type="button" class="intro-name"
               data-image-src="images/me_literally.png" data-image-alt="Portrait of Arnav Srivastava"
-              data-image-caption="Arnav Srivastava - NVIDIA HQ" aria-label="View a photo of Arnav"
+              data-image-caption="NVIDIA Voyager Building" aria-label="View photos of Arnav"
+              data-portrait-gallery="true"
               aria-haspopup="dialog" aria-controls="image-viewer"><span class="intro-name-text">Arnav</span><svg
               class="intro-name-trace" viewBox="0 0 100 18" preserveAspectRatio="none"
               aria-hidden="true" focusable="false">
@@ -6491,6 +6556,47 @@ halt</code></pre>
     let imageOpener = null;
     let savedPanelScroll = 0;
 
+    const portraitCount = document.querySelector("#portrait-count");
+    let portraits = [];
+    let portraitIndex = 0;
+
+    function showPortrait(index) {
+      const total = portraits.length;
+      if (!total) return;
+      portraitIndex = (index + total) % total;
+      const portrait = portraits[portraitIndex];
+      viewerError.hidden = true;
+      enlargedImage.hidden = false;
+      enlargedImage.alt = portrait.alt || "Arnav Srivastava at the " + portrait.caption;
+      enlargedImage.src = portrait.src;
+      enlargedCaption.textContent = portrait.caption;
+      portraitCount.textContent = "Photo " + (portraitIndex + 1) + " of " + total;
+    }
+
+    document.querySelector("#portrait-prev").addEventListener("click", () => showPortrait(portraitIndex - 1));
+    document.querySelector("#portrait-next").addEventListener("click", () => showPortrait(portraitIndex + 1));
+    imageViewer.addEventListener("keydown", event => {
+      if (!portraits.length || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      showPortrait(portraitIndex + (event.key === "ArrowRight" ? 1 : -1));
+    });
+
+    enlargedImage.addEventListener("error", () => {
+      if (!portraits.length || !imageViewer.open || !enlargedImage.complete || enlargedImage.naturalWidth) return;
+      const portrait = portraits[portraitIndex];
+      if (enlargedImage.getAttribute("src") !== portrait.src) return;
+      // JPEG exports can have either extension. Remember the shorter one if needed.
+      if (portrait.src.endsWith(".jpeg")) {
+        portrait.src = portrait.src.slice(0, -5) + ".jpg";
+        enlargedImage.src = portrait.src;
+        return;
+      }
+      enlargedImage.hidden = true;
+      viewerError.textContent = "This photo couldn’t be loaded. Try another photo.";
+      viewerError.hidden = false;
+    });
+
     const videoPlayer = document.querySelector("#video-player");
     const videoControls = document.querySelector("#video-controls");
     const videoPlay = document.querySelector("#video-play");
@@ -6931,27 +7037,40 @@ halt</code></pre>
       enlargedVideo.hidden = !isVideo;
       videoPlayer.hidden = !isVideo;
       viewerKind.textContent = isVideo ? "VIDEO VIEWER" : "IMAGE VIEWER";
-      imageViewer.setAttribute("aria-label", isVideo ? "Project video viewer" : "Enlarged project image");
-
-      if (isVideo) {
-        // The video has no source until requested, so page load stays light.
-        enlargedVideo.src = source;
-        enlargedVideo.setAttribute("aria-label", button.dataset.videoCaption || "Project video");
+      if (button.dataset.portraitGallery) {
+        portraits = [
+          { src: source, caption: button.dataset.imageCaption, alt: button.dataset.imageAlt },
+          { src: "images/me1.jpeg", caption: "Purdue Engineering Fountain" },
+          { src: "images/me2.jpeg", caption: "Purdue Bell Tower" },
+          { src: "images/me3.jpeg", caption: "Purdue Gateway to the Future Arch" }
+        ];
+        imageViewer.classList.add("portrait-gallery");
+        imageViewer.setAttribute("aria-label", "Photos of Arnav Srivastava");
+        enlargedCaption.hidden = false;
+        showPortrait(0);
       } else {
-        // Optional data-full lets you supply a higher-resolution image.
-        enlargedImage.src = source;
-        enlargedImage.alt = button.dataset.imageAlt || image?.alt || "";
+        imageViewer.setAttribute("aria-label", isVideo ? "Project video viewer" : "Enlarged project image");
+
+        if (isVideo) {
+          // The video has no source until requested, so page load stays light.
+          enlargedVideo.src = source;
+          enlargedVideo.setAttribute("aria-label", button.dataset.videoCaption || "Project video");
+        } else {
+          // Optional data-full lets you supply a higher-resolution image.
+          enlargedImage.src = source;
+          enlargedImage.alt = button.dataset.imageAlt || image?.alt || "";
+        }
+
+        const caption = button
+          .closest("figure")
+          ?.querySelector("figcaption");
+
+        enlargedCaption.textContent =
+          (isVideo ? button.dataset.videoCaption : button.dataset.imageCaption) ||
+          caption?.textContent.trim() || (isVideo ? "" : enlargedImage.alt);
+
+        enlargedCaption.hidden = !enlargedCaption.textContent;
       }
-
-      const caption = button
-        .closest("figure")
-        ?.querySelector("figcaption");
-
-      enlargedCaption.textContent =
-        (isVideo ? button.dataset.videoCaption : button.dataset.imageCaption) ||
-        caption?.textContent.trim() || (isVideo ? "" : enlargedImage.alt);
-
-      enlargedCaption.hidden = !enlargedCaption.textContent;
 
       imageViewer.showModal();
       setMediaViewerPaused(true);
@@ -7007,6 +7126,9 @@ halt</code></pre>
     // Restore focus and the write-up's scroll position.
     imageViewer.addEventListener("close", () => {
       closePaper();
+      portraits = [];
+      imageViewer.classList.remove("portrait-gallery");
+      portraitCount.textContent = "";
       videoRequestId += 1;
       videoScrubbing = false;
       // Stop playback and release the video resource, including on backdrop close.
