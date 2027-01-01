@@ -1771,8 +1771,14 @@ THE SOFTWARE.
       font: 12px/1.4 var(--font-mono);
       letter-spacing: normal;
     }
+    .portrait-gallery #enlarged-image,
+    .portrait-arrow {
+      -webkit-user-select: none;
+      user-select: none;
+    }
     .portrait-arrow {
       display: grid;
+      touch-action: manipulation;
       place-items: center;
       width: 44px;
       padding: 0;
@@ -6573,8 +6579,14 @@ halt</code></pre>
       portraitCount.textContent = "Photo " + (portraitIndex + 1) + " of " + total;
     }
 
-    document.querySelector("#portrait-prev").addEventListener("click", () => showPortrait(portraitIndex - 1));
-    document.querySelector("#portrait-next").addEventListener("click", () => showPortrait(portraitIndex + 1));
+    for (const [id, step] of [["portrait-prev", -1], ["portrait-next", 1]]) {
+      const arrow = document.getElementById(id);
+      // Block double- and triple-click selection while keeping first-click focus.
+      arrow.addEventListener("mousedown", event => {
+        if (event.button === 0 && event.detail > 1) event.preventDefault();
+      });
+      arrow.addEventListener("click", () => showPortrait(portraitIndex + step));
+    }
     imageViewer.addEventListener("keydown", event => {
       if (!portraits.length || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
